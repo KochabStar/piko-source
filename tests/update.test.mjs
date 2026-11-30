@@ -25,7 +25,7 @@ import {
   validateRules,
   MiB,
 } from "../scripts/lib/catalog.mjs";
-import { discover, compareVersions, nextManifest } from "../scripts/lib/upstream.mjs";
+import { discover, compareVersions, nextManifest, validateUpstreamRule } from "../scripts/lib/upstream.mjs";
 import { network, request } from "../scripts/lib/net.mjs";
 import { appendManifest } from "../scripts/lib/manifest-template.mjs";
 import {
@@ -855,4 +855,78 @@ test("successful write reports distinguish candidate updates from publication or
       markdownReport(variant),
       /Pending merge|Partial success/,
     );
+});
+
+test("pinOrigin refuses a metadata redirect to another host instead of parsing a regional feed", async () => {
+  const rule = {
+    trust: "https",
+    provider: "regex",
+    url: "https://public-cdn.cloud.unity3d.com/hub/prod/latest.yml",
+    versionRegex:
+      String.raw`path:\s*(?<version>[0-9]+\.[0-9]+\.[0-9]+)/(?<file>UnityHubSetup-[0-9.]+-x64-msix-converter\.exe)`,
+    urlTemplate: "https://public-cdn.cloud.unity3d.com/hub/prod/{version}/{file}",
+    pinOrigin: true,
+  };
+  const globalFeed =
+    "version: 4.0.2\npath: 4.0.2/UnityHubSetup-4.0.2-x64-msix-converter.exe\n";
+  // Unity's CDN geo-routes some networks to the China edition, whose feed
+  // has no version directory and a plain UnityHubSetup.exe path.
+  const regional = "version: 3.3.7\npath: UnityHubSetup.exe\n";
+  const geoRouted = network({
+    fetcher: async (u) =>
+      u.hostname === "public-cdn.cloud.unity3d.com"
+        ? new Response(null, {
+            status: 307,
+            headers: {
+              location: "https://public-cdn.cloud.unitychina.cn" + u.pathname,
+            },
+          })
+        : new Response(regional),
+  });
+  await assert.rejects(
+    () => discover(rule, fixtureManifest(), geoRouted),
+    /Redirect escaped pinned origin https:\/\/public-cdn\.cloud\.unity3d\.com -> https:\/\/public-cdn\.cloud\.unitychina\.cn\/hub\/prod\/latest\.yml/,
+  );
+  // Without the pin the same network silently parses the regional feed and
+  // fails with a message that says nothing about the redirect.
+  await assert.rejects(
+    () => discover({ ...rule, pinOrigin: undefined }, fixtureManifest(), geoRouted),
+    /No upstream release satisfies/,
+  );
+  // A same-host redirect or a direct answer on the declared origin still passes.
+  const sameHost = network({
+    fetcher: async (u) =>
+      u.pathname === "/hub/prod/latest.yml"
+        ? new Response(null, {
+            status: 302,
+            headers: { location: "/hub/prod/4.0.2/latest.yml" },
+          })
+        : new Response(globalFeed),
+  });
+  const r = await discover(rule, fixtureManifest(), sameHost);
+  assert.equal(r.version, "4.0.2");
+  assert.equal(
+    r.url,
+    "https://public-cdn.cloud.unity3d.com/hub/prod/4.0.2/UnityHubSetup-4.0.2-x64-msix-converter.exe",
+  );
+  // Feeds on other origins are not affected by the pin.
+  assert.equal(
+    validateUpstreamRule({ ...rule, url: "https://example.com/a.yml" }).pinOrigin,
+    true,
+  );
+  assert.throws(
+    () =>
+      validateUpstreamRule({
+        trust: "https",
+        provider: "github-tags",
+        repo: "owner/project",
+        versionRegex: "^v(?<version>[0-9.]+)$",
+        pinOrigin: true,
+      }),
+    /requires a url/,
+  );
+  assert.throws(
+    () => validateUpstreamRule({ ...rule, pinOrigin: "yes" }),
+    /Invalid upstream pinOrigin/,
+  );
 });

@@ -98,6 +98,7 @@ function validateUpstreamRule(value) {
     "provider",
     "trust",
     "urlRegex",
+    "pinOrigin",
     "layout",
     "required",
     "signature",
@@ -147,6 +148,10 @@ function validateUpstreamRule(value) {
     requireThat(value.path.split("/").every((part) => /^[a-zA-Z0-9_.-]+$/.test(part)), "Unsafe upstream repository file path");
   if (value.url !== undefined)
     endpoint(value.url);
+  requireThat(
+    !value.pinOrigin || value.url !== undefined,
+    "Upstream origin pinning requires a url",
+  );
   if (value.urlTemplate !== undefined) {
     const authority = value.urlTemplate.match(/^https?:\/\/([^/]+)/)?.[1];
     requireThat(authority && !/[{}]/.test(authority), "Upstream URL template must have a literal origin");
@@ -194,7 +199,8 @@ function validateUpstreamRule(value) {
   for (const key of [
     "stripPrefixFromAsset",
     "versionFromPE",
-    "verifyPEVersion"
+    "verifyPEVersion",
+    "pinOrigin"
   ])
     if (value[key] !== undefined)
       requireThat(typeof value[key] === "boolean", "Invalid upstream " + key);
@@ -361,10 +367,15 @@ function steamKV(text) {
 async function discover(input, current, network, request) {
   const rule = validateUpstreamRule(input), accepts = selection(request);
   requireThat(rule.provider !== "manual", "Manual upstream policy: " + rule.reason);
+  // pinOrigin keeps every metadata fetch that starts on the declared URL's
+  // origin there, so a CDN cannot geo-route the feed to a regional edition
+  // with a different manifest layout.
+  const pinned = rule.pinOrigin ? endpoint(rule.url).origin : undefined;
   const net = {
     async json(url) {
-      endpoint(url);
-      const value = await network.json(url), pending = [{ value, depth: 0 }];
+      const u = endpoint(url),
+        value = await network.json(url, { sameOrigin: pinned === u.origin }),
+        pending = [{ value, depth: 0 }];
       let nodes = 0, chars = 0;
       while (pending.length) {
         const item = pending.pop();
@@ -383,8 +394,8 @@ async function discover(input, current, network, request) {
       return value;
     },
     async text(url) {
-      endpoint(url);
-      const text = await network.text(url);
+      const u = endpoint(url),
+        text = await network.text(url, { sameOrigin: pinned === u.origin });
       requireThat(typeof text === "string" && text.length <= 4 * MiB, "Upstream text exceeds discovery quota");
       return text;
     },

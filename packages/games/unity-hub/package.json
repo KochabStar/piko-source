@@ -6,6 +6,7 @@
     "url": "https://public-cdn.cloud.unity3d.com/hub/prod/latest.yml",
     "versionRegex": "path:\\s*(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)/(?<file>UnityHubSetup-[0-9.]+-x64-msix-converter\\.exe)",
     "urlTemplate": "https://public-cdn.cloud.unity3d.com/hub/prod/{version}/{file}",
+    "pinOrigin": true,
     "signature": true,
     "verifyPEVersion": true,
     "required": [

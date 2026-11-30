@@ -25,6 +25,7 @@ export async function request(
     headers = {},
     maxRedirects = 8,
     timeoutMs = 120000,
+    sameOrigin = false,
   } = {},
 ) {
   const initial = httpsURL(url);
@@ -59,6 +60,15 @@ export async function request(
       requireThat(location, "Redirect has no location");
       const next = new URL(location, u);
       if (qq) validateQQDownload(qq.identity, next);
+      // A pinned request never lets a redirect hand it to another host, such
+      // as a CDN geo-routing a metadata feed to a regional edition.
+      requireThat(
+        !sameOrigin || next.origin === initial.origin,
+        "Redirect escaped pinned origin " +
+          initial.origin +
+          " -> " +
+          next.href,
+      );
       url = next.href;
       continue;
     }
@@ -83,12 +93,13 @@ export async function request(
 export function network(options = {}) {
   const cache = new Map();
   return {
-    async text(url) {
-      if (!cache.has(url))
+    async text(url, { sameOrigin = false } = {}) {
+      const key = (sameOrigin ? "pinned:" : "") + url;
+      if (!cache.has(key))
         cache.set(
-          url,
+          key,
           (async () => {
-            const r = await request(url, options);
+            const r = await request(url, { ...options, sameOrigin });
             const chunks = [];
             let n = 0;
             for await (const b of r.body) {
@@ -99,10 +110,10 @@ export function network(options = {}) {
             return Buffer.concat(chunks).toString("utf8");
           })(),
         );
-      return cache.get(url);
+      return cache.get(key);
     },
-    async json(url) {
-      return JSON.parse(await this.text(url));
+    async json(url, options) {
+      return JSON.parse(await this.text(url, options));
     },
     async redirect(url) {
       const r = await request(url, options);
