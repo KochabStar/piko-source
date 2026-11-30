@@ -80,7 +80,8 @@
         "installedTreeVsOfficialMsix": "477/477 files byte-identical to the 7-Zip expansion of UnityHub.msix; the only extra file is the .piko-install.json receipt (kind portable, verified true)",
         "installedMainExeSha256": "1b6df8cb05fe54b14beb7ed6ead4f3958c6a64d274853b3fe19d5a476bbefc8b",
         "installedCliSha256": "c06c2e86941162e8d46957d39a6089162ad52a00023433881b5e9a18ea220d17",
-        "installedLicensingClientSha256": "623cd1ad0e62504d8c75090e55dec3c38f8388e98a24a1faf41cca4fc42042c2"
+        "installedLicensingClientSha256": "623cd1ad0e62504d8c75090e55dec3c38f8388e98a24a1faf41cca4fc42042c2",
+        "startMenuLeak": "install and use wrote a real Start Menu launcher, %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\Unity Hub.lnk, whose target lay inside the temporary PIKO_HOME: Start Menu placement depends on the Windows user, not on PIKO_HOME. The temporary root was deleted without an uninstall first, so the launcher was left dangling. A later real install from the main source skipped its own claim while that foreign file existed (client rule: an unowned launcher is never overwritten) and recorded no startMenu receipt; the dangling file was removed by hand afterwards"
       },
       "updateModel": "a new Hub version is discovered from latest.yml, downloaded, signature-checked and expanded through the same nested step; a release that renames the converter, moves UnityHub.msix or drops app/Unity%20Hub.exe, unity.exe or the licensing client is blocked and the published version is kept"
     }
@@ -104,7 +105,7 @@
     "Installing an Editor through the Hub, license sign-in and the bundled licensing client",
     "The unity CLI through a piko shim",
     "In-application update: an unpackaged Hub is expected to download the next MSIX converter itself, which asks for elevation and would register an MSIX beside the managed tree; piko update replaces the managed tree instead and was not compared",
-    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuLeak",
     "Client update to a future upstream version, uninstall, upgrade and retention-window pruning",
     "Migration from an existing Hub installation; the native user-data folders are simply shared",
     "Running the converter shell: Add-AppxPackage, Add-AppxProvisionedPackage and the Win32 uninstall step never run"

@@ -394,7 +394,7 @@ pi --version
 - **没有的东西**：脱离 MSIX 包标识后，`unityhub://` 协议、`unityhub.exe` 执行别名、启动任务与系统级自动更新这些清单声明不会随文件安装；数据沿用 `%APPDATA%\UnityHub`／`%LOCALAPPDATA%\UnityHub`，不声明 persist。未选 Hub 3.22.6（最后一个 3.x，自带更新会把用户迁到 4.x 转换壳）与 `admin` 配方（需提权，注册后 piko 无法撤销）。
 - **编辑器不经 Hub 直装暂不可行**：官方 Release API 的 `UnitySetup64-<版本>.exe` 直链按 changeset 固定并带 MD5，但 2020.3 起为 2.62–4.2 GiB，超过源与客户端共同写死的 2 GiB 下载上限（仅 2019.4.41f2 及更早放得下）；放开上限需要两边同步修改并先发客户端。
 - 工具配套：`add.mjs` 现在把 7-Zip 能按 NSIS 列出的 PE 识别为 `nsis`（此前一律 `pe`），`apply` 透传草稿的 `nested` 与 `maxExpandedBytes`。
-- 隔离验证（本地回环 HTTP 源副本＋独立 `PIKO_HOME`，piko 0.4.37）：`install`→`use`→`which`→`list` 通过（`VERIFIED yes`），`which unityhub`／`unity` 解析到受管入口；安装树与 `UnityHub.msix` 展开逐文件一致（477／477，仅多出收据）。`update.mjs --check` 为 `current`；`npm run check` 78 包／171 版本；`npm test` 208 项中 207 项通过，1 项失败为既有的 tortoise-recipe 用例受本机执行策略限制（改动前后一致）。证据见 [Unity Hub 验证记录](verification/unity-hub-20261128.json)。
+- 隔离验证（本地回环 HTTP 源副本＋独立 `PIKO_HOME`，piko 0.4.37）：`install`→`use`→`which`→`list` 通过（`VERIFIED yes`），`which unityhub`／`unity` 解析到受管入口；安装树与 `UnityHub.msix` 展开逐文件一致（477／477，仅多出收据）。**教训**：`install`／`use` 把 `Piko Apps\Unity Hub.lnk` 写进了真实开始菜单（与 `PIKO_HOME` 无关），隔离验证未先卸载就删除了临时根，留下悬空快捷方式；它被手动删除前，之后的真实安装因客户端「不覆盖无主同名文件」的规则跳过了快捷方式创建，需 `piko reset unity-hub` 重建。流程补充见 [新增一个包](automation/README.md#新增一个包) 第 4 步。`update.mjs --check` 为 `current`；`npm run check` 78 包／171 版本；`npm test` 208 项中 207 项通过，1 项失败为既有的 tortoise-recipe 用例受本机执行策略限制（改动前后一致）。证据见 [Unity Hub 验证记录](verification/unity-hub-20261128.json)。
 - 未验收：解包后 Hub 的 GUI 启动与自注册 `unityhub://`、经 Hub 安装编辑器与登录授权、`unity` CLI 经 shim 的行为、应用内更新（预计会自行下载下一个转换壳并要求提权）、桌面快捷方式 `integrate --desktop`、卸载／升级／保留窗口裁剪。
 
 ## GitHub 自动更新（第六阶段）

@@ -44,6 +44,8 @@
 
    `apply` 从同一元数据生成 MSI／Inno／Burn 的显式文件映射，并把 `upstream` 与配方写入包文档，再写入索引；不存在独立规则配置。
 
+4. **隔离验证后回收快捷方式**：`install`／`use` 会把清单 `desktop.shortcuts` 里的条目自动写成当前用户开始菜单的 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Piko Apps\<名称>.lnk`。这个位置只取决于 Windows 用户，**与 `PIKO_HOME` 无关**——用临时根做隔离安装同样会写进真实开始菜单。验证完先在隔离根里执行 `piko uninstall iso/<name>@<version>`（客户端按收据删掉自己写出的 `.lnk`），再删除临时根，最后确认 `Piko Apps` 下没有残留的 `<名称>.lnk`。先删临时根会留下悬空快捷方式；之后的真实安装遇到这个「不属于自己」的同名文件会跳过创建（`WARNING: … exists and does not belong to Piko`），只能手动删除后 `piko reset <package>` 重建。
+
 约束没有放松：`checkLayout` 仍然是发布闸门，探测阶段不写任何清单，`--dry-run` 不写文件，签名与摘要校验照旧。探测只**读**载荷，从不执行它。
 
 ### 已发现新版，但主分支版本没变
