@@ -606,3 +606,95 @@ test("unity-hub binds the version to the x64 converter named by the official upd
   );
   assert.deepEqual(p.bin, platform("unity-hub").bin);
 });
+
+test("lody unpacks the electron-builder NSIS installer as the nested 7z payload only", () => {
+  const m = manifest("lody"),
+    p = platform("lody");
+  validateManifest(m, "lody", m.version);
+  // Lody ships as an electron-builder NSIS installer whose only payload is
+  // app-64.7z. The package expands that archive and nothing else: the vendor
+  // installer, its uninstaller, the NSIS plug-ins and elevate.exe never run.
+  assert.equal(p.format, "nsis");
+  assert.deepEqual(p.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(p.files, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.deepEqual(p.bin, { lody: "lody.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "Lody", path: "lody.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["lody"];
+  assert.equal(r.provider, "regex");
+  assert.equal(r.url, "https://updates.lody.ai/production/latest.yml");
+  // The distribution is unsigned, so there is no signature gate: the rule
+  // delegates to the HTTPS feed and the extracted lody.exe must report the
+  // discovered version in its PE resource.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  assert.ok(r.required.includes("lody.exe"));
+  assert.ok(r.required.includes("resources/app.asar"));
+  assert.ok(r.required.includes("resources/app-update.yml"));
+});
+
+const lodyFeed = (name = "Lody-0.119.0-x64-setup.exe") =>
+  [
+    "version: 0.119.0",
+    "files:",
+    `  - url: ${name}`,
+    "    sha512: okazrA4PkxSZgJfTcirym60P8jKulOLnLbDVQlvAVtxu1xmvDDu1IRbVn1h2UHeHoy1Hl7/BT8mqrrBXA7V4Tw==",
+    "    size: 178477098",
+    `path: ${name}`,
+    "sha512: okazrA4PkxSZgJfTcirym60P8jKulOLnLbDVQlvAVtxu1xmvDDu1IRbVn1h2UHeHoy1Hl7/BT8mqrrBXA7V4Tw==",
+    "releaseDate: 2026-12-02T00:00:00.000Z",
+    "",
+  ].join("\n");
+
+test("lody binds the version to the x64 setup named by the official electron-updater feed", async () => {
+  const net = (feed) => ({
+    text: async (url) => {
+      assert.equal(url, "https://updates.lody.ai/production/latest.yml");
+      return feed;
+    },
+  });
+  const candidate = await discover(
+    rules["lody"],
+    manifest("lody"),
+    net(lodyFeed()),
+  );
+  assert.equal(candidate.version, "0.119.0");
+  assert.equal(
+    candidate.url,
+    "https://updates.lody.ai/production/Lody-0.119.0-x64-setup.exe",
+  );
+  // A pre-release build (Lody-0.119.0-beta.1-x64-setup.exe) does not carry a
+  // three-part version bound to the x64 setup name and is not a release.
+  await assert.rejects(
+    () =>
+      discover(
+        rules["lody"],
+        manifest("lody"),
+        net(lodyFeed("Lody-0.119.0-beta.1-x64-setup.exe")),
+      ),
+    /No upstream release/,
+  );
+  // An update swaps the version-bound download and leaves the recipe alone.
+  const next = nextManifest(manifest("lody"), candidate, rules["lody"]);
+  const p = next.platforms["windows-x64"];
+  assert.equal(p.url, candidate.url);
+  assert.deepEqual(p.nested, manifest("lody").platforms["windows-x64"].nested);
+  assert.deepEqual(p.bin, platform("lody").bin);
+});

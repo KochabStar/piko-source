@@ -8,7 +8,7 @@
 
 `trust: publisher` 要求上游强摘要或规则规定的有效签名；`trust: https` 是源明确委托规则中的 HTTPS 发布端，客户端计算的内容哈希用于精确缓存与恢复，不冒称发布者摘要或签名。所有可用上游摘要仍须比对，不接受全零摘要或隐式绕过。历史清单的展开字节与哈希不因顶层规则变化而改变。
 
-**当前共 78 个包、172 个历史版本锚点（2026-11-20 下架 winfsp、nvidia-app；2026-11-21 新增 warp-terminal、wps-office；2026-11-23 新增 hermes、chromium、pnpm、just、bws；2026-11-24 新增 ghost-downloader、motrix；2026-11-28 新增 unity-hub），按 7 类目录组织（见 [分类与版本保留](#分类与版本保留)）**。新增 Unity Hub 4.0.2（官方 MSIX 转换壳按文件解包，见 [Unity Hub](#unity-hub2026-11-28)）。新增 Ghost Downloader 与 Motrix 下载工具（见 [新增下载工具](#新增下载工具2026-11-24)）。新增 Hermes Agent 源码安装型包与四件 PM 同源工具（见 [Hermes Agent](#hermes-agent-源码安装2026-11-23)）。新增 Pebrel 2.4.0 原生 Windows x64 便携包（见 [新增终端模拟器](#新增终端模拟器2026-11-10)）。此前新增 Claude Code、OpenCode、QQNT、NVIDIA App、Nushell、Lertaro、x64dbg、百度网盘、CloudDrive2、Bun、Steam、Epic 商城、Godot、Blender、WinFsp、RetroArch、ares、mGBA、medusa、shadPS4、VS Code，并将已有 Codex 追加至 0.166.0、FlClash 追加至 0.9.5（见 [新增软件](#新增软件2026-10-31)、[新增逆向与云盘工具](#新增逆向与云盘工具2026-11-04)、[CloudDrive2](#clouddrive22026-11-05)、[Bun](#bun2026-11-05)、[Steam](#steam2026-11-07)、[Epic 商城](#epic-商城2026-11-07)、[Godot](#godot2026-11-07)、[Blender](#blender2026-11-07)、[模拟器与编辑器](#模拟器与编辑器2026-11-08)、[WinFsp](#winfsp2026-11-09)、[Pebrel](#新增终端模拟器2026-11-10)）。此前新增 Pi 1.4.0 原生 Windows x64 包（见 [Pi](#pi-原生-cli)）。原 38 包覆盖已盘点的 33 个 Scoop 迁移目标（排除管理器自身）和 5 个 mise 工具入口；本轮再登记 Orca、Tabbit、钉钉、微信、企业微信、Listary、ToDesk、向日葵共 8 包。新增 8 包均通过隔离安装、默认选择与命令入口校验，主程序版本和 Windows 签名状态检查通过；另验证两款远控软件的配置留存模型。证据见 [桌面软件验证](verification/desktop-apps-20261029.json)。原 19→38 包扩充的 30 项检查见 [历史覆盖记录](verification/coverage-20261029.json)。本页前三阶段的旧数量与待办保留为历史记录，当前范围以第四、第五阶段、Pi 原生 CLI 与新增软件章节为准。
+**当前共 79 个包、173 个历史版本锚点（2026-11-20 下架 winfsp、nvidia-app；2026-11-21 新增 warp-terminal、wps-office；2026-11-23 新增 hermes、chromium、pnpm、just、bws；2026-11-24 新增 ghost-downloader、motrix；2026-11-28 新增 unity-hub；2026-12-02 新增 lody），按 7 类目录组织（见 [分类与版本保留](#分类与版本保留)）**。新增 Lody 0.118.1（electron-builder NSIS 内层 7z 展开，上游未签名、`trust: https`，见 [Lody](#lody2026-12-02)）。新增 Unity Hub 4.0.2（官方 MSIX 转换壳按文件解包，见 [Unity Hub](#unity-hub2026-11-28)）。新增 Ghost Downloader 与 Motrix 下载工具（见 [新增下载工具](#新增下载工具2026-11-24)）。新增 Hermes Agent 源码安装型包与四件 PM 同源工具（见 [Hermes Agent](#hermes-agent-源码安装2026-11-23)）。新增 Pebrel 2.4.0 原生 Windows x64 便携包（见 [新增终端模拟器](#新增终端模拟器2026-11-10)）。此前新增 Claude Code、OpenCode、QQNT、NVIDIA App、Nushell、Lertaro、x64dbg、百度网盘、CloudDrive2、Bun、Steam、Epic 商城、Godot、Blender、WinFsp、RetroArch、ares、mGBA、medusa、shadPS4、VS Code，并将已有 Codex 追加至 0.166.0、FlClash 追加至 0.9.5（见 [新增软件](#新增软件2026-10-31)、[新增逆向与云盘工具](#新增逆向与云盘工具2026-11-04)、[CloudDrive2](#clouddrive22026-11-05)、[Bun](#bun2026-11-05)、[Steam](#steam2026-11-07)、[Epic 商城](#epic-商城2026-11-07)、[Godot](#godot2026-11-07)、[Blender](#blender2026-11-07)、[模拟器与编辑器](#模拟器与编辑器2026-11-08)、[WinFsp](#winfsp2026-11-09)、[Pebrel](#新增终端模拟器2026-11-10)）。此前新增 Pi 1.4.0 原生 Windows x64 包（见 [Pi](#pi-原生-cli)）。原 38 包覆盖已盘点的 33 个 Scoop 迁移目标（排除管理器自身）和 5 个 mise 工具入口；本轮再登记 Orca、Tabbit、钉钉、微信、企业微信、Listary、ToDesk、向日葵共 8 包。新增 8 包均通过隔离安装、默认选择与命令入口校验，主程序版本和 Windows 签名状态检查通过；另验证两款远控软件的配置留存模型。证据见 [桌面软件验证](verification/desktop-apps-20261029.json)。原 19→38 包扩充的 30 项检查见 [历史覆盖记录](verification/coverage-20261029.json)。本页前三阶段的旧数量与待办保留为历史记录，当前范围以第四、第五阶段、Pi 原生 CLI 与新增软件章节为准。
 
 ## 目录
 
@@ -47,12 +47,12 @@
 
 ## 分类与版本保留
 
-78 个包按用途分为 7 类，物理目录与索引 `category` 字段一一对应，`check.mjs` 强制两者一致，不允许未分类的平铺路径：
+79 个包按用途分为 7 类，物理目录与索引 `category` 字段一一对应，`check.mjs` 强制两者一致，不允许未分类的平铺路径：
 
 | 分类 | 目录 | 数量 | 包 |
 | --- | --- | --- | --- |
 | runtime | `packages/runtime/` | 7 | node、go、lua、bun、rustup、uv、pixi |
-| ai | `packages/ai/` | 7 | claude-code、opencode、codex、pi、oh-my-pi、orca、hermes |
+| ai | `packages/ai/` | 8 | claude-code、opencode、codex、pi、oh-my-pi、orca、hermes、lody |
 | dev | `packages/dev/` | 24 | git、gh、lazygit、cmake、ninja、xmake、ripgrep、fzf、z.lua、starship、psfzf、sudo、nushell、inno-setup、innounp、ffmpeg、aria2、7zip、llvm、tortoise-svn、x64dbg、pnpm、just、bws |
 | editors | `packages/editors/` | 3 | vscode、sublime-text、obsidian |
 | desktop | `packages/desktop/` | 25 | warp-terminal、wps-office、tabby、wave-terminal、pebrel、lertaro、beyondcompare-zh-cn、snipaste、localsend、dbgate、dingtalk、wechat、wecom、qqnt、listary、todesk、sunlogin、baidu-netdisk、clouddrive2、flclash、libreoffice、tabbit、chromium、ghost-downloader、motrix |
@@ -400,9 +400,22 @@ pi --version
 - 隔离验证（本地回环 HTTP 源副本＋独立 `PIKO_HOME`，piko 0.4.37）：`install`→`use`→`which`→`list` 通过（`VERIFIED yes`），`which unityhub`／`unity` 解析到受管入口；安装树与 `UnityHub.msix` 展开逐文件一致（477／477，仅多出收据）。**教训**：`install`／`use` 把 `Piko Apps\Unity Hub.lnk` 写进了真实开始菜单（与 `PIKO_HOME` 无关），隔离验证未先卸载就删除了临时根，留下悬空快捷方式；它被手动删除前，之后的真实安装因客户端「不覆盖无主同名文件」的规则跳过了快捷方式创建，需 `piko reset unity-hub` 重建。流程补充见 [新增一个包](automation/README.md#新增一个包) 第 4 步。`update.mjs --check` 为 `current`；`npm run check` 78 包／171 版本；`npm test` 208 项中 207 项通过，1 项失败为既有的 tortoise-recipe 用例受本机执行策略限制（改动前后一致）。证据见 [Unity Hub 验证记录](verification/unity-hub-20261128.json)。
 - 未验收：解包后 Hub 的 GUI 启动与自注册 `unityhub://`、经 Hub 安装编辑器与登录授权、`unity` CLI 经 shim 的行为、应用内更新（预计会自行下载下一个转换壳并要求提权）、桌面快捷方式 `integrate --desktop`、卸载／升级／保留窗口裁剪。
 
+## Lody（2026-12-02）
+
+| 包名 | 版本 | 入口 |
+| --- | --- | --- |
+| `lody` | 0.118.1 | `lody`（GUI），electron-builder NSIS 安装器内嵌的 `$PLUGINSDIR/app-64.7z` 原样展开（655 个文件） |
+
+- **Lody 是什么**：LodyAI 的桌面／移动端「随时随地运行 Code Agent」客户端（官网 `lody.ai`，GitHub `LodyAI/Lody`）。桌面端是 Electron 应用，内嵌一份 Node 实现的 agent CLI（`resources/app.asar.unpacked/resources/cli/`，`package.json` 只有 `"main": "index.js"`，需要 Electron 运行时，不是独立 `.exe`），因此不作为命令暴露。与 Orca 同模型：只取 NSIS 内层 `app-64.7z`（LZMA2＋BCJ2，655 个非固实块），不运行安装器、卸载器或 `resources/elevate.exe`。
+- **发现**：`regex` 读官方 electron-updater 源 `updates.lody.ai/production/latest.yml` 的 `path:` 行，版本与 x64 安装器文件名绑定（`path:\s*Lody-(?<version>[0-9]+\.[0-9]+\.[0-9]+)-x64-setup\.exe`），带预发布后缀的文件名（如 `-beta.1`）不匹配；`urlTemplate` 固定 `production/Lody-{version}-x64-setup.exe`。官网下载页的 `Lody-latest-x64-setup.exe` 只是同一对象的别名，不作为清单 URL。
+- **`trust: https`**：安装器、`lody.exe`、`resources/elevate.exe` 的 Authenticode 均为 `NotSigned`，不满足 `publisher` 的签名前提；`regex` 规则不比对 feed 摘要，本次已手工核对 `latest.yml` 的 base64 SHA-512（`okazrA4P…Tw==`）与 `size: 178477098` 均与下载一致。`verifyPEVersion` 核对解出的 `lody.exe` FileVersion `0.118.1` 等于发现版本；`required` 强制 `lody.exe`、`resources/app.asar`、`resources/app-update.yml`。`updates.lody.ai` 经 Cloudflare 直接 200，无跨主机跳转，未启用 `pinOrigin`。
+- **布局**：655 个文件、展开 816,053,212 字节（含 177,702,935 字节的中间层 `app-64.7z`）、0 个未知大小；最大文件 `lody.exe` 246,955,520 字节，低于 512 MiB 单文件上限；`maxBytes` 187,695,104。数据沿用 Electron 原生用户目录，不声明 persist。`resources/app-update.yml`（`provider: generic`，指向同一 feed）随包保留，应用内自更新会下载下一个 setup.exe 并要求提权，按收据重装即可。
+- 隔离验证（本地回环 HTTP 源副本＋独立 `PIKO_HOME`，piko 0.4.38）：`install`→`use`→`which`→`list` 通过（`VERIFIED yes`），`which lody` 解析到受管入口 `apps\lody\0.118.1\lody.exe`；安装树与 `app-64.7z` 的 7-Zip 展开逐文件一致（655／655，仅多出 `.piko-install.json` 收据），`lody.exe` SHA-256 `e76ff18c095aba97b62c4aba18220f1fa3b773a41374d580765e00bee918ef68`。**教训再次发生**：`install`／`use` 把 `Piko Apps\Lody.lnk` 写进了真实开始菜单；清理时 `rm -rf` 因 HTTP 服务工作目录 busy 中途失败却已删掉 `iso-home`，收据随之消失，`piko uninstall` 无从回收（且 `use` 之后它是 default，需先 `unuse`），悬空快捷方式被手动删除。另两个坑：`use` 之后同一 shell 里的 `rg`／`fd`／`7z` 都是 piko 管理的 shim，会因临时 `PIKO_HOME` 报「No default provider」，隔离验证的命令里不要混用；清理临时根前先 `piko unuse` 再 `piko uninstall`，确认 `.lnk` 已回收后再删目录。流程补充见 [新增一个包](automation/README.md#新增一个包) 第 4 步。`update.mjs --check` 为 `current`；`npm run check` 79 包／173 版本；`npm test` 211 项中 210 项通过（含为 `lody` 补入 `tests/software-additions.test.mjs` 的 2 项：静态清单断言与 `latest.yml` 发现规则，预发布文件名不匹配），1 项失败为既有的 tortoise-recipe 用例受本机执行策略限制（改动前后一致）。证据见 [Lody 验证记录](verification/lody-20261202.json)。
+- 未验收：GUI 启动与登录、内嵌 CLI 的实际行为、端到端加密恢复保险库、应用内自更新、桌面快捷方式 `integrate --desktop`、卸载／升级／保留窗口裁剪、从既有安装迁移、macOS／Linux／移动端载荷。
+
 ## GitHub 自动更新（第六阶段）
 
-- 已为登记的全部包（当前 78 包）提供自动发现策略。`unity-hub` 读官方更新源 `latest.yml` 里与版本绑定的 x64 转换壳条目，取壳内 MSIX 当 ZIP 展开。`innounp` 从上游发布说明发现版本；`dingtalk` 使用社区目录作为版本提示，但载荷固定取国内完整 updater ZIP 并通过现有摘要、PE 版本和布局校验，国际版 `-Release` 后缀不匹配。`qqnt` 自动发现官网新渠道、实时签名后验证原生 PE 版本与资源布局。`steam` 解析官方引导清单，仅在引导载荷哈希变化时登记新版本；`blender` 以官方 `download.blender.org` 目录清单发现版本，大版本目录变更需人工更新规则 URL。
+- 已为登记的全部包（当前 79 包）提供自动发现策略。`unity-hub` 读官方更新源 `latest.yml` 里与版本绑定的 x64 转换壳条目，取壳内 MSIX 当 ZIP 展开。`lody` 读 `updates.lody.ai/production/latest.yml` 的 `path:` 行，版本与 x64 NSIS 安装器文件名绑定，取内层 `app-64.7z` 展开。`innounp` 从上游发布说明发现版本；`dingtalk` 使用社区目录作为版本提示，但载荷固定取国内完整 updater ZIP 并通过现有摘要、PE 版本和布局校验，国际版 `-Release` 后缀不匹配。`qqnt` 自动发现官网新渠道、实时签名后验证原生 PE 版本与资源布局。`steam` 解析官方引导清单，仅在引导载荷哈希变化时登记新版本；`blender` 以官方 `download.blender.org` 目录清单发现版本，大版本目录变更需人工更新规则 URL。
 - 手动选择包名运行可选历史快照工具。校验官方摘要、分发签名及载荷布局后，追加历史记录并按保留策略裁剪，再生成 PR；已验证更新通过源整体校验、测试及精确远端文件树比对后自动 squash 合并。单包失败只保留该包历史，不阻止其他成功项；普通客户端更新不依赖该工作流。
 - 同版本摘要变化、布局缺项、超出配额或源在验证期间被修改时拒绝覆盖。保留窗口内的版本记录受保护；PR 校验逐版本保护已发布清单的展开内容与安装哈希，不允许模板改动影响历史版本，仅放行按保留策略到期的裁剪。
 - `oh-my-pi` 已补入 **18.14.1**，保留 `18.13.2`。2026-10-31 的旧工作流已验证该版本，但同轮 Inno Setup 解包失败阻止整份 PR 合并；本地恢复的是该 PR 中逐字节相同的清单。现已改为只合并成功项，仍保留摘要、历史版本、索引边界和精确文件树校验。见 [诊断证据](verification/oh-my-pi-update-20261031.json) 与 [未合并排查](automation/README.md#已发现新版但主分支版本没变)。

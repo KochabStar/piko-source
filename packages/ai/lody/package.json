@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "name": "lody",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://updates.lody.ai/production/latest.yml",
+    "versionRegex": "path:\\s*Lody-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-x64-setup\\.exe",
+    "urlTemplate": "https://updates.lody.ai/production/Lody-{version}-x64-setup.exe",
+    "verifyPEVersion": true,
+    "required": [
+      "lody.exe",
+      "resources/app.asar",
+      "resources/app-update.yml"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "r6def1a700e4524a5": {
+      "schemaVersion": 1,
+      "name": "lody",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://updates.lody.ai/production/Lody-{version}-x64-setup.exe",
+          "sha256": "{sha256}",
+          "format": "nsis",
+          "bin": {
+            "lody": "lody.exe"
+          },
+          "nested": [
+            {
+              "path": "$PLUGINSDIR/app-64.7z",
+              "format": "7z"
+            }
+          ],
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Lody",
+                "path": "lody.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "0.118.1": {
+      "recipe": "r6def1a700e4524a5",
+      "maxBytes": 187695104,
+      "sha256": "eb683a11da1c3c2b02bbc40ff629bfebbe6edbf78b35cfa957021fa42f3b6496"
+    }
+  }
+}

@@ -648,6 +648,13 @@
         "4.0.2": "packages/games/unity-hub/package.json"
       },
       "category": "games"
+    },
+    "lody": {
+      "latest": "0.118.1",
+      "versions": {
+        "0.118.1": "packages/ai/lody/package.json"
+      },
+      "category": "ai"
     }
   }
 }

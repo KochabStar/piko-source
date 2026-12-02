@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-02T01:20:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "lody",
+      "version": "0.118.1",
+      "source": "https://updates.lody.ai/production/Lody-0.118.1-x64-setup.exe",
+      "discovery": "regex on the official electron-updater feed https://updates.lody.ai/production/latest.yml: path:\\s*Lody-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-x64-setup\\.exe. The version is bound to the x64 NSIS installer named by the feed's top-level path: line; a pre-release file name such as Lody-0.119.0-beta.1-x64-setup.exe does not match and is skipped. urlTemplate https://updates.lody.ai/production/Lody-{version}-x64-setup.exe. The download page https://lody.ai/zh/download/ links Lody-latest-x64-setup.exe, an alias of the same object (identical Content-Length 178477098 and ETag); it is not used as the manifest URL",
+      "sha256": "eb683a11da1c3c2b02bbc40ff629bfebbe6edbf78b35cfa957021fa42f3b6496",
+      "sha512": "okazrA4PkxSZgJfTcirym60P8jKulOLnLbDVQlvAVtxu1xmvDDu1IRbVn1h2UHeHoy1Hl7/BT8mqrrBXA7V4Tw==",
+      "publisherCheck": "the base64 SHA-512 and size 178477098 in latest.yml equal the locally re-hashed SHA-512 and byte count of the installer. The rule is trust https: the regex provider cannot compare the feed digest itself, so that comparison was done by hand for this version, and no Authenticode gate is declared because the distribution is unsigned",
+      "archiveBytes": 178477098,
+      "maxBytes": 187695104,
+      "authenticode": {
+        "installer": "NotSigned",
+        "lody.exe": "NotSigned (FileVersion 0.118.1, ProductVersion 0.118.1.0, ProductName Lody, Company LodyAI)",
+        "resources/elevate.exe": "NotSigned (third-party Elevate Application 1.0.0.2894 by Johannes Passing; ships inside the payload, never run by the package)",
+        "note": "read with Get-AuthenticodeSignature after importing $PSHOME/Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1 explicitly; the host's PowerShell 5.1 cannot auto-load the Security module, the same known condition recorded in verification/desktop-apps-20261029.json"
+      },
+      "container": {
+        "outer": "PE image (electron-builder NSIS, FileVersion 0.118.1) carrying an NSIS-3 Unicode archive, read by the pinned 7-Zip 26.05 as nsis",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (177702935 bytes, the nested payload)",
+          "$PLUGINSDIR/System.dll, StdUtils.dll, SpiderBanner.dll, nsExec.dll, nsis7z.dll, WinShell.dll (installer plug-ins, not selected)",
+          "$R0/Uninstall lody.exe (vendor uninstaller, not selected)"
+        ],
+        "whatTheVendorInstallerDoes": "electron-builder one-click NSIS installer: expands app-64.7z into the per-user install directory, writes an uninstaller and a Start Menu entry. None of it is executed or installed by the package: only the nested 7z is expanded",
+        "app-64.7z": "7z archive, 655 non-solid blocks (Solid = -), 643 entries LZMA2:20 and 12 entries LZMA2:20 with BCJ2 x86 filter, Physical Size 177702935, Headers Size 13478. The same container model as the existing orca package, which the client already expands"
+      },
+      "format": "nsis",
+      "nested": "$PLUGINSDIR/app-64.7z expanded as 7z without a stripPrefix; the container root is the Electron application layout (lody.exe, *.pak, *.dll, locales/, resources/)",
+      "layout": {
+        "files": 655,
+        "knownExpandedBytes": 816053212,
+        "knownExpandedBytesNote": "includes the 177702935-byte intermediate app-64.7z layer charged by checkLayout",
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "lody.exe 246955520; resources/app.asar (the application bundle); locales/*.pak; dxcompiler.dll 25745408",
+        "required": "lody.exe, resources/app.asar, resources/app-update.yml",
+        "executablesInPayload": [
+          "lody.exe",
+          "resources/elevate.exe",
+          "resources/app.asar.unpacked/node_modules/ssh2/util/pagent.exe",
+          "resources/app.asar.unpacked/resources/cli/node_modules/@lydell/node-pty-win32-x64/prebuilds/win32-x64/conpty/OpenConsole.exe"
+        ]
+      },
+      "embeddedCli": {
+        "location": "resources/app.asar.unpacked/resources/cli/",
+        "packageJson": "{ \"name\": \"lody\", \"version\": \"0.118.1\", \"private\": true, \"type\": \"module\", \"main\": \"index.js\" }",
+        "decision": "a Node module bundle (ACP adapters for claude/codex/grok/devin/deepseek, daemon, MCP server, login, session and schedule commands) that needs the Electron runtime; it is not a standalone .exe and is therefore not exposed as a piko command, unlike orca's resources/bin/orca.exe"
+      },
+      "commandModel": {
+        "bin": {
+          "lody": "lody.exe"
+        },
+        "desktop": "Lody shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "native Electron user-data folder; the package neither redirects nor snapshots it",
+        "inAppUpdater": "resources/app-update.yml: provider generic, url https://updates.lody.ai/production, channel latest. Kept in the tree; an in-app update would download the next setup.exe and ask for elevation, so the managed tree should be reinstalled from the receipt instead"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.38",
+        "pikoHome": "temporary directory .tmp/lody/iso-home with a loopback HTTP copy of this source (index.json and 79 package documents served by python -m http.server on 127.0.0.1:8765); source alias iso",
+        "installed": "iso/lody@0.118.1 ('Installed iso/lody@0.118.1'); the client fetched its own pinned 7-Zip helper for the NSIS layer",
+        "useAfterInstall": "Default and current updated",
+        "whichAfterUse": {
+          "lody": "apps\\lody\\0.118.1\\lody.exe"
+        },
+        "listVerified": "yes (iso/lody 0.118.1 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: layout named-v1, kind portable, verified true, checksum eb683a11da1c3c2b02bbc40ff629bfebbe6edbf78b35cfa957021fa42f3b6496, bins lody -> lody.exe (native), persist [], desktop.shortcuts Lody -> lody.exe",
+        "installedTreeVsOfficialPayload": "656/655: every file byte-identical to the 7-Zip expansion of app-64.7z (contentDiff empty, nothing missing); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "e76ff18c095aba97b62c4aba18220f1fa3b773a41374d580765e00bee918ef68",
+        "startMenuLeak": "install/use wrote a real Start Menu launcher, %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\Lody.lnk (1173 bytes, target iso-home\\apps\\lody\\current\\lody.exe); Start Menu placement depends on the Windows user, not on PIKO_HOME. The cleanup chain then repeated the unity-hub mistake: a single rm -rf over the temporary roots failed on iso-src (the HTTP server's working directory was busy) but had already removed iso-home, so the receipt was gone and 'piko uninstall iso/lody@0.118.1' could no longer reclaim the launcher (it would also have refused while lody was the default; 'piko unuse lody' must come first). The dangling Lody.lnk was removed by hand, the two python http.server processes were stopped, and Piko Apps was confirmed free of Lody.lnk",
+        "shellSideEffects": "after 'piko use', rg, fd and 7z in the same shell (piko-managed shims on this host) failed with 'No default provider' because they resolved against the temporary PIKO_HOME; isolation commands must not pipe through piko-managed tools, and a failed && chain must not be mistaken for a clean baseline"
+      },
+      "updateModel": "a new Lody version is discovered from latest.yml, downloaded, hashed and expanded through the same nested step; verifyPEVersion must read a FileVersion equal to the discovered version and the three required entries must exist, otherwise the release is blocked and the published version is kept"
+    }
+  ],
+  "rejectedAlternatives": [
+    "Lody-latest-x64-setup.exe (the download page link): a rolling alias with no version in its name; the version-bound file is fetched instead so the manifest URL and the feed stay consistent",
+    "trust publisher + signature true (the orca / ghost-downloader model): rejected because the installer, lody.exe and elevate.exe are all NotSigned; the rule is trust https with a hand-compared feed SHA-512 instead",
+    "exposing the embedded agent CLI as a bin entry: it is a Node module bundle that needs the Electron runtime, not a standalone .exe",
+    "pinOrigin: not needed for this feed; updates.lody.ai answers 200 directly through Cloudflare without a cross-host redirect (unlike the Unity CDN)"
+  ],
+  "checks": {
+    "sourceCheck": "79 packages / 173 versions / 79 automatic / 0 manual",
+    "categoryCounts": "runtime 7, ai 8, dev 24, editors 3, desktop 25, games 10, system 2",
+    "updateCheck": "node scripts/update.mjs --check --packages lody -> current (regex discovery, download, SHA-256, layout and PE version were exercised by apply --dry-run and apply --yes; both reported 655 files, 816053212 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false)",
+    "applyRuns": "probe needed --version 0.118.1 because version inference only runs for release-page URLs; dry-run and publish passed with the draft's nested step; no stripPrefix, no files map, no maxExpandedBytes override",
+    "tests": "211 total, 210 pass, 1 pre-existing failure: tests/tortoise-recipe.test.mjs invokes a real .ps1 and is blocked by this host's Restricted execution policy; identical before and after the change. Before the lody cases were added the suite was 209 total / 208 pass. The two new cases in tests/software-additions.test.mjs assert the static manifest (nsis + nested app-64.7z, bin, desktop, no implicit install hooks, regex/https rule without a signature gate, required entries) and drive discover with a synthetic latest.yml: the version-bound x64 URL is produced, a pre-release file name yields no release, and nextManifest keeps nested and bin unchanged"
+  },
+  "notVerified": [
+    "GUI launch of the unpackaged Lody; lody.exe was never executed",
+    "Sign-in, workspace pairing with the mobile apps, and the E2EE recovery-vault flow this release touches",
+    "The embedded agent CLI (needs the Electron runtime; not wired as a piko command)",
+    "In-application update: expected to download the next setup.exe itself and ask for elevation; piko update replaces the managed tree instead and was not compared",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuLeak",
+    "Client update to a future upstream version, uninstall, upgrade and retention-window pruning",
+    "Migration from an existing Lody installation; the native user-data folder is simply shared",
+    "The macOS (x64/arm64 dmg), Linux (amd64 deb, x86_64 AppImage) and Android/iOS distributions listed on the download page",
+    "Running the vendor installer or uninstaller"
+  ]
+}
