@@ -655,6 +655,20 @@
         "0.118.1": "packages/ai/lody/package.json"
       },
       "category": "ai"
+    },
+    "lobehub": {
+      "latest": "2.3.6",
+      "versions": {
+        "2.3.6": "packages/ai/lobehub/package.json"
+      },
+      "category": "ai"
+    },
+    "aionui": {
+      "latest": "2.2.2",
+      "versions": {
+        "2.2.2": "packages/ai/aionui/package.json"
+      },
+      "category": "ai"
     }
   }
 }

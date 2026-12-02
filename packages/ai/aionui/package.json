@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "name": "aionui",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://static.aionui.com/releases/latest.yml",
+    "versionRegex": "path:\\s*AionUi-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-win-x64\\.exe",
+    "urlTemplate": "https://static.aionui.com/releases/{version}/AionUi-{version}-win-x64.exe",
+    "verifyPEVersion": true,
+    "required": [
+      "AionUi.exe",
+      "resources/app.asar",
+      "resources/app-update.yml",
+      "resources/bundled-aioncore/win32-x64/aioncore.exe"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "rbf120b41e364f047": {
+      "schemaVersion": 1,
+      "name": "aionui",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://static.aionui.com/releases/{version}/AionUi-{version}-win-x64.exe",
+          "sha256": "{sha256}",
+          "format": "nsis",
+          "bin": {
+            "aionui": "AionUi.exe"
+          },
+          "nested": [
+            {
+              "path": "$PLUGINSDIR/app-64.7z",
+              "format": "7z"
+            }
+          ],
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "AionUi",
+                "path": "AionUi.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "2.2.2": {
+      "recipe": "rbf120b41e364f047",
+      "maxBytes": 188743680,
+      "sha256": "0ad9fb6e6619067706af0d5ee7e3588311b14b2fa2047db4d0633cf8e0adf88e"
+    }
+  }
+}

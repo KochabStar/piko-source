@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-02T03:15:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "lobehub",
+      "version": "2.3.6",
+      "source": "https://github.com/lobehub/lobehub/releases/download/v2.3.6/LobeHub-2.3.6-setup.exe",
+      "discovery": "github-release on lobehub/lobehub; tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$; asset ^LobeHub-[0-9]+(?:\\.[0-9]+)+-setup\\.exe$. The stable release also ships x64/arm64 dmg and mac zips, AppImage, deb, rpm, snap, a tar.gz and the electron-updater feeds (latest.yml, latest-mac*.yml, latest-linux.yml); none of those match. The many v0.0.0-nightly.pr* releases are marked prerelease and are not considered",
+      "sha256": "b75c16ac8098bed653340ee52e7f9e0cc41e7ab7d08fc4c75ca06961d870175a",
+      "publisherCheck": "GitHub asset digest equals the local SHA-256 of the installer. The rule is trust https: no Authenticode gate is declared because the distribution is unsigned (the motrix policy for unsigned GitHub releases; the digest is still compared by the provider)",
+      "archiveBytes": 157654378,
+      "maxBytes": 166723584,
+      "authenticode": {
+        "installer": "NotSigned (FileVersion 2.3.6, ProductName LobeHub, Company LobeHub)",
+        "LobeHub.exe": "NotSigned (FileVersion 2.3.6, ProductVersion 2.3.6.0)",
+        "resources/elevate.exe": "NotSigned (third-party Elevate Application 1.0.0.2894 by Johannes Passing; never run by the package)",
+        "resources/bin/auv.exe": "NotSigned (auv-cli 0.0.43, the Computer Use helper; inert)",
+        "note": "read with Get-AuthenticodeSignature after importing $PSHOME/Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1 explicitly"
+      },
+      "container": {
+        "outer": "PE image (electron-builder NSIS, FileVersion 2.3.6) carrying an NSIS-3 Unicode archive with the UAC plug-in, read by the pinned 7-Zip 26.05 as nsis",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (the nested payload)",
+          "$PLUGINSDIR/UAC.dll, System.dll, StdUtils.dll, nsDialogs.dll, nsExec.dll, nsis7z.dll, WinShell.dll, modern-wizard.bmp, modern-header.bmp (installer plug-ins and bitmaps, not selected)",
+          "$R0/Uninstall LobeHub.exe (vendor uninstaller, not selected)"
+        ],
+        "whatTheVendorInstallerDoes": "electron-builder NSIS installer (assisted by the UAC plug-in): expands app-64.7z into the install directory, writes an uninstaller and shortcuts. None of it is executed or installed by the package: only the nested 7z is expanded",
+        "app-64.7z": "7z archive, 39 files in 26 directories, 40 entries LZMA2:20 with BCJ x86 filter (BCJ2 is not used), non-solid"
+      },
+      "format": "nsis",
+      "nested": "$PLUGINSDIR/app-64.7z expanded as 7z without a stripPrefix; the container root is the Electron application layout",
+      "layout": {
+        "files": 39,
+        "knownExpandedBytes": 681899128,
+        "knownExpandedBytesNote": "includes the intermediate app-64.7z layer charged by checkLayout",
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "LobeHub.exe 245843968; resources/bin/auv.exe 37017088; resources/app.asar; resources/core.asar",
+        "required": "LobeHub.exe, resources/app.asar, resources/core.asar, resources/app-update.yml",
+        "executablesInPayload": [
+          "LobeHub.exe",
+          "resources/bin/auv.exe",
+          "resources/elevate.exe",
+          "resources/sandbox-runtime/vendor/srt-win/x64/srt-win.exe",
+          "resources/sandbox-runtime/vendor/srt-win/arm64/srt-win.exe"
+        ]
+      },
+      "desktopComposition": {
+        "asars": "resources/app.asar (renderer/main app) and resources/core.asar (agent core) plus resources/core.asar.unpacked/cli/dist/index.js; the desktop app is a shell around the same agent stack that the self-hosted web app uses",
+        "nativeModules": "@lydell/node-pty-win32-x64 (conpty), font-list, get-windows, node-screenshots-win32-x64-msvc",
+        "sandboxRuntime": "resources/sandbox-runtime with the Windows sandbox runtime srt-win.exe (x64 and arm64), seccomp appliers and a Java proxy agent jar; kept as inert files",
+        "decision": "none of these is a user-facing CLI, so only lobehub -> LobeHub.exe is exposed"
+      },
+      "commandModel": {
+        "bin": { "lobehub": "LobeHub.exe" },
+        "desktop": "LobeHub shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "native Electron user-data folder; the desktop app talks to the LobeHub server deployment it is configured for (self-hosted or LobeHub Cloud), which the package neither configures nor hosts",
+        "inAppUpdater": "resources/app-update.yml: provider generic, url https://cdn-desktop-releases.lobehub.com/stable. Kept in the tree; an in-app update would download the next installer and ask for elevation, so the managed tree should be reinstalled from the receipt instead"
+      },
+      "license": "LobeHub Community License (Apache-2.0 with additional conditions: unmodified commercial front/back-end use is allowed, distributing a derivative work requires a commercial license, contributions may be used in the cloud edition). The package only redistributes the official installer bytes",
+      "isolatedInstall": {
+        "client": "piko 0.4.38",
+        "pikoHome": "temporary directory .tmp/aa/iso-home with a loopback HTTP copy of this source (index.json and 81 package documents served by a single-process node script on 127.0.0.1:8765); source alias iso",
+        "installed": "iso/lobehub@2.3.6 ('Installed iso/lobehub@2.3.6'); the client fetched its own pinned 7-Zip helper for the NSIS layer",
+        "useAfterInstall": "Default and current updated",
+        "whichAfterUse": { "lobehub": "apps\\lobehub\\2.3.6\\LobeHub.exe" },
+        "listVerified": "yes (iso/lobehub 2.3.6 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: kind portable, verified true, checksum b75c16ac…, bins lobehub -> LobeHub.exe, persist [], desktop.shortcuts LobeHub -> LobeHub.exe",
+        "installedTreeVsOfficialPayload": "40/39: every file byte-identical to the 7-Zip expansion of app-64.7z (contentDiff empty, nothing missing); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "faae2ae9622fc244037d89b8b2ea1240aec4e7d23c15fed7a6bf88a39f260bcd",
+        "startMenuReclaim": "install/use wrote %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\LobeHub.lnk. Cleanup followed the corrected order from the lody round: 'piko unuse iso/lobehub' (Default cleared), 'piko uninstall iso/lobehub@2.3.6' (Uninstalled), launcher confirmed gone, HTTP server stopped by its recorded pid, only then the temporary root removed. No dangling launcher this time"
+      },
+      "updateModel": "a new LobeHub version is discovered from the GitHub release, downloaded, hashed against the asset digest and expanded through the same nested step; verifyPEVersion must read a FileVersion equal to the discovered version and the four required entries must exist, otherwise the release is blocked and the published version is kept"
+    },
+    {
+      "name": "aionui",
+      "version": "2.2.2",
+      "source": "https://static.aionui.com/releases/2.2.2/AionUi-2.2.2-win-x64.exe",
+      "discovery": "regex on the official CDN feed https://static.aionui.com/releases/latest.yml: path:\\s*AionUi-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-win-x64\\.exe; urlTemplate https://static.aionui.com/releases/{version}/AionUi-{version}-win-x64.exe. The feed is standard electron-updater YAML; the app's custom CdnGenericProvider (packages/desktop/src/process/services/cdnGenericProvider.ts) only resolves files relative to a {version}/ subdirectory of CDN_UPDATE_BASE_URL = https://static.aionui.com/releases. A sibling latest-win-arm64.yml exists and never matches the x64 rule",
+      "whyNotGithubRelease": "the v2.2.2 GitHub release has zero assets and its notes say 'Installers are no longer published on GitHub. Download the latest build from the official website'. The release-distribute workflow mirrors installer assets to S3 under releases/{version}/ and the updater metadata under releases/, which is the feed consumed here",
+      "sha256": "0ad9fb6e6619067706af0d5ee7e3588311b14b2fa2047db4d0633cf8e0adf88e",
+      "sha512": "PcTk98kNHQL9h9gL4JCL5DqDXTM22dK8tqVG4V6qnMBVD7AeO9Ry0HpjcUBchkk4kDJ7xaTRBJKauEkEeVP2lw==",
+      "publisherCheck": "the base64 SHA-512 in latest.yml equals the locally re-hashed SHA-512 of the installer. The rule is trust https: the regex provider cannot compare the feed digest itself, so that comparison was done by hand for this version, and no Authenticode gate is declared because the distribution is unsigned",
+      "archiveBytes": 180279596,
+      "maxBytes": 188743680,
+      "authenticode": {
+        "installer": "NotSigned (FileVersion 2.2.2, ProductName AionUi, Company AionUi)",
+        "AionUi.exe": "NotSigned (FileVersion 2.2.2, ProductVersion 2.2.2.0)",
+        "resources/elevate.exe": "NotSigned (third-party Elevate Application 1.0.0.2894; never run by the package)",
+        "resources/bundled-aioncore/win32-x64/aioncore.exe": "NotSigned, no version resource (AionCore v0.2.2 per its manifest.json)"
+      },
+      "container": {
+        "outer": "PE image (electron-builder NSIS, FileVersion 2.2.2) carrying an NSIS-3 Unicode archive, read by the pinned 7-Zip 26.05 as nsis",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (the nested payload)",
+          "$PLUGINSDIR/verify-bundled-aioncore-install.ps1 and $PLUGINSDIR/aionui-report-installer-failure.ps1 (vendor installer helpers, never executed)",
+          "$PLUGINSDIR/AionUi-fixed-uninstaller.exe and $R0/Uninstall AionUi.exe (vendor uninstallers, not selected)",
+          "$PLUGINSDIR/UAC.dll, System.dll, StdUtils.dll, nsDialogs.dll, nsExec.dll, nsis7z.dll, WinShell.dll, modern-wizard.bmp (plug-ins, not selected)"
+        ],
+        "whatTheVendorInstallerDoes": "electron-builder NSIS installer with custom PowerShell steps that verify the bundled AionCore engine and report installer failures. None of it is executed or installed by the package: only the nested 7z is expanded",
+        "app-64.7z": "7z archive, 2512 files in 607 directories; 2495 entries LZMA2:26 and 13 entries with BCJ2, non-solid"
+      },
+      "format": "nsis",
+      "nested": "$PLUGINSDIR/app-64.7z expanded as 7z without a stripPrefix; the container root is the Electron application layout",
+      "layout": {
+        "files": 2512,
+        "knownExpandedBytes": 1090013122,
+        "knownExpandedBytesNote": "includes the intermediate app-64.7z layer and the bundled AionCore engine with its managed Node runtime",
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "AionUi.exe 204521984; resources/bundled-aioncore/win32-x64/aioncore.exe 99193856; resources/bundled-aioncore/win32-x64/managed-resources/node/node-v24.11.0-win-x64/node.exe; resources/app.asar",
+        "required": "AionUi.exe, resources/app.asar, resources/app-update.yml, resources/bundled-aioncore/win32-x64/aioncore.exe",
+        "executablesInPayload": [
+          "AionUi.exe",
+          "resources/bundled-aioncore/win32-x64/aioncore.exe",
+          "resources/bundled-aioncore/win32-x64/managed-resources/node/node-v24.11.0-win-x64/node.exe",
+          "resources/elevate.exe"
+        ]
+      },
+      "bundledEngine": {
+        "manifest": "resources/bundled-aioncore/win32-x64/manifest.json: platform win32, arch x64, version v0.2.2, sourceType download, source https://github.com/iOfficeAI/AionCore/releases/download/v0.2.2/aioncore-v0.2.2-x86_64-pc-windows-msvc.zip, files [aioncore.exe, managed-resources/]",
+        "decision": "aioncore.exe is the internal agent engine (AionCore, Apache-2.0) that the main process starts together with its managed Node 24 runtime; it is not a user-facing CLI and is not exposed as a piko command"
+      },
+      "commandModel": {
+        "bin": { "aionui": "AionUi.exe" },
+        "desktop": "AionUi shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "native Electron user-data folder; the app connects to the CLI agents installed on the machine and to the user's own model accounts",
+        "inAppUpdater": "resources/app-update.yml still says provider github / owner iOfficeAI / repo AionUi, but the runtime overrides the feed with the CDN provider (autoUpdaterService.ts -> buildCdnFeedOptions). Kept in the tree; an in-app update would download the next installer and ask for elevation, so the managed tree should be reinstalled from the receipt instead"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.38",
+        "pikoHome": "same temporary directory as lobehub (loopback HTTP copy of this source)",
+        "installed": "iso/aionui@2.2.2 ('Installed iso/aionui@2.2.2')",
+        "useAfterInstall": "Default and current updated",
+        "whichAfterUse": { "aionui": "apps\\aionui\\2.2.2\\AionUi.exe" },
+        "listVerified": "yes (iso/aionui 2.2.2 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: kind portable, verified true, checksum 0ad9fb6e…, bins aionui -> AionUi.exe, persist [], desktop.shortcuts AionUi -> AionUi.exe",
+        "installedTreeVsOfficialPayload": "2513/2512: every file byte-identical to the 7-Zip expansion of app-64.7z (contentDiff empty, nothing missing); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "16360a60802c14b1842289362704b4c4731fe4db57fda3aad4346945c1dec6dc",
+        "startMenuReclaim": "install/use wrote Piko Apps\\AionUi.lnk; reclaimed by 'piko unuse iso/aionui' + 'piko uninstall iso/aionui@2.2.2' before the temporary root was removed. The real PIKO_HOME was never touched (piko list there shows neither package)"
+      },
+      "updateModel": "a new AionUi version is discovered from the CDN latest.yml, downloaded, hashed and expanded through the same nested step; verifyPEVersion must read a FileVersion equal to the discovered version and the four required entries (including the bundled AionCore engine) must exist, otherwise the release is blocked and the published version is kept"
+    }
+  ],
+  "rejectedAlternatives": [
+    "lobehub via the vendor CDN feed cdn-desktop-releases.lobehub.com/stable/latest.yml (regex): viable, but the GitHub release carries the same installer with an asset digest the github-release provider compares automatically, so the release is the discovery source",
+    "aionui via github-release: not possible any more, the v2.2.2 release has no assets and the notes direct users to the website",
+    "LobeHub's Docker Compose / web deployment: out of scope for a Windows x64 package manager; the desktop shell is what is packaged",
+    "exposing aioncore.exe or auv.exe as commands: both are internal engines started by their host app, not user CLIs",
+    "trust publisher + signature true (orca model): rejected because both distributions are unsigned; trust https with compared digests instead"
+  ],
+  "checks": {
+    "sourceCheck": "81 packages / 175 versions / 81 automatic / 0 manual",
+    "categoryCounts": "runtime 7, ai 10, dev 24, editors 3, desktop 25, games 10, system 2",
+    "updateCheck": "node scripts/update.mjs --check --packages lobehub,aionui -> both current (lobehub via github-release with GITHUB_TOKEN, aionui via regex)",
+    "applyRuns": "probe needed --version for both (direct asset URLs); dry-run and publish passed for both with the nested step; no stripPrefix, no files map, no maxExpandedBytes override",
+    "tests": "216 total, 215 pass, 1 pre-existing failure: tests/tortoise-recipe.test.mjs invokes a real .ps1 and is blocked by this host's Restricted execution policy; identical before and after the change. Five cases were added to tests/software-additions.test.mjs: lobehub static manifest, lobehub discovery with a synthetic release (dmg/mac/rpm decoys ignored, missing or duplicated setup asset rejected), aionui static manifest, aionui discovery with a synthetic CDN feed (x64 URL under the version directory, arm64 file name yields no release, nextManifest keeps nested and bin)"
+  },
+  "notVerified": [
+    "GUI launch, sign-in and model/provider configuration of either app; neither LobeHub.exe nor AionUi.exe was executed",
+    "LobeHub Computer Use (auv.exe), its sandbox runtime, and the server deployment the desktop app is pointed at",
+    "AionUi's AionCore engine and its managed Node runtime in operation",
+    "In-application update of either app: expected to download the next installer itself and ask for elevation; piko update replaces the managed tree instead and was not compared",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuReclaim",
+    "Client update to a future upstream version, uninstall, upgrade and retention-window pruning",
+    "Migration from existing installations; the native user-data folders are simply shared",
+    "macOS, Linux and mobile distributions of both products",
+    "Running either vendor installer or uninstaller"
+  ]
+}

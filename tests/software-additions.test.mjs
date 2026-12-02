@@ -698,3 +698,197 @@ test("lody binds the version to the x64 setup named by the official electron-upd
   assert.deepEqual(p.nested, manifest("lody").platforms["windows-x64"].nested);
   assert.deepEqual(p.bin, platform("lody").bin);
 });
+
+test("lobehub unpacks the electron-builder NSIS installer as the nested 7z payload only", () => {
+  const m = manifest("lobehub"),
+    p = platform("lobehub");
+  validateManifest(m, "lobehub", m.version);
+  // LobeHub Desktop ships as an electron-builder NSIS installer whose only
+  // payload is app-64.7z. The package expands that archive and nothing else:
+  // the vendor installer, its uninstaller, the UAC plug-in and elevate.exe
+  // never run; auv.exe (the computer-use helper) and the sandbox runtime stay
+  // as inert files.
+  assert.equal(p.format, "nsis");
+  assert.deepEqual(p.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(p.files, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.deepEqual(p.bin, { lobehub: "LobeHub.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "LobeHub", path: "LobeHub.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["lobehub"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "lobehub/lobehub");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$");
+  assert.equal(
+    r.assetRegex,
+    "^LobeHub-[0-9]+(?:\\.[0-9]+)+-setup\\.exe$",
+  );
+  // The distribution is unsigned, so there is no signature gate: the rule
+  // delegates to the GitHub release (asset digest compared) and the extracted
+  // LobeHub.exe must report the discovered version in its PE resource.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  assert.ok(r.required.includes("resources/app.asar"));
+  assert.ok(r.required.includes("resources/core.asar"));
+});
+
+{
+  const rule = rules["lobehub"];
+  const asset = `LobeHub-${version}-setup.exe`;
+  const url = `https://github.com/lobehub/lobehub/releases/download/v${version}/${asset}`;
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: `LobeHub-${version}-x64.dmg` },
+      { name: `LobeHub-${version}-arm64-mac.zip` },
+      { name: `lobehub-desktop-${version}.x86_64.rpm` },
+      {
+        name: asset,
+        browser_download_url: url,
+        digest: "sha256:" + checksum,
+        size: 123,
+      },
+    ],
+  };
+  test("lobehub discovers only the Windows setup asset and preserves recipe semantics", async () => {
+    const candidate = await discover(rule, manifest("lobehub"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    const next = nextManifest(manifest("lobehub"), candidate, rule);
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...manifest("lobehub").platforms["windows-x64"],
+        url: candidate.url,
+        sha256: candidate.sha256,
+      },
+    });
+    validateManifest(next, "lobehub", version);
+  });
+  test("lobehub refuses missing or ambiguous Windows setup assets", async () => {
+    for (const assets of [
+      release.assets.slice(0, -1),
+      [...release.assets, release.assets.at(-1)],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("lobehub"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+  });
+}
+
+test("aionui unpacks the electron-builder NSIS installer as the nested 7z payload only", () => {
+  const m = manifest("aionui"),
+    p = platform("aionui");
+  validateManifest(m, "aionui", m.version);
+  // AionUi ships as an electron-builder NSIS installer whose only payload is
+  // app-64.7z. The vendor installer carries its own PowerShell helpers
+  // (verify-bundled-aioncore-install.ps1, aionui-report-installer-failure.ps1)
+  // and a fixed uninstaller; none of them is executed. The bundled AionCore
+  // engine (resources/bundled-aioncore/win32-x64/aioncore.exe plus its managed
+  // Node runtime) is an internal worker started by the main process, not a
+  // user-facing CLI, so it is not exposed as a command.
+  assert.equal(p.format, "nsis");
+  assert.deepEqual(p.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(p.files, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.deepEqual(p.bin, { aionui: "AionUi.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "AionUi", path: "AionUi.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["aionui"];
+  assert.equal(r.provider, "regex");
+  assert.equal(r.url, "https://static.aionui.com/releases/latest.yml");
+  // GitHub releases no longer carry installers; the official CDN feed is the
+  // discovery source. The distribution is unsigned, so there is no signature
+  // gate: trust https + verifyPEVersion + required entries.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  assert.ok(r.required.includes("resources/bundled-aioncore/win32-x64/aioncore.exe"));
+});
+
+const aionuiFeed = (name = "AionUi-2.3.0-win-x64.exe") =>
+  [
+    "version: 2.3.0",
+    "files:",
+    `  - url: ${name}`,
+    "    sha512: PcTk98kNHQL9h9gL4JCL5DqDXTM22dK8tqVG4V6qnMBVD7AeO9Ry0HpjcUBchkk4kDJ7xaTRBJKauEkEeVP2lw==",
+    `path: ${name}`,
+    "sha512: PcTk98kNHQL9h9gL4JCL5DqDXTM22dK8tqVG4V6qnMBVD7AeO9Ry0HpjcUBchkk4kDJ7xaTRBJKauEkEeVP2lw==",
+    "releaseDate: '2026-09-09T08:53:32.621Z'",
+    "",
+  ].join("\n");
+
+test("aionui binds the version to the x64 setup named by the official CDN feed and places it under the version directory", async () => {
+  const net = (feed) => ({
+    text: async (url) => {
+      assert.equal(url, "https://static.aionui.com/releases/latest.yml");
+      return feed;
+    },
+  });
+  const candidate = await discover(
+    rules["aionui"],
+    manifest("aionui"),
+    net(aionuiFeed()),
+  );
+  assert.equal(candidate.version, "2.3.0");
+  // The custom CDN provider resolves files relative to the version directory.
+  assert.equal(
+    candidate.url,
+    "https://static.aionui.com/releases/2.3.0/AionUi-2.3.0-win-x64.exe",
+  );
+  // An arm64 build (AionUi-2.3.0-win-arm64.exe) is not a Windows x64 release.
+  await assert.rejects(
+    () =>
+      discover(
+        rules["aionui"],
+        manifest("aionui"),
+        net(aionuiFeed("AionUi-2.3.0-win-arm64.exe")),
+      ),
+    /No upstream release/,
+  );
+  // An update swaps the version-bound download and leaves the recipe alone.
+  const next = nextManifest(manifest("aionui"), candidate, rules["aionui"]);
+  const p = next.platforms["windows-x64"];
+  assert.equal(p.url, candidate.url);
+  assert.deepEqual(p.nested, manifest("aionui").platforms["windows-x64"].nested);
+  assert.deepEqual(p.bin, platform("aionui").bin);
+});
