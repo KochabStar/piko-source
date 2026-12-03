@@ -892,3 +892,152 @@ test("aionui binds the version to the x64 setup named by the official CDN feed a
   assert.deepEqual(p.nested, manifest("aionui").platforms["windows-x64"].nested);
   assert.deepEqual(p.bin, platform("aionui").bin);
 });
+
+test("cockpit-tools unpacks only the flat application entries of the Tauri NSIS installer", () => {
+  const m = manifest("cockpit-tools"),
+    p = platform("cockpit-tools");
+  validateManifest(m, "cockpit-tools", m.version);
+  // Cockpit Tools ships as a Tauri v2 NSIS installer (currentUser install
+  // mode) whose application files are flat NSIS entries next to the
+  // $PLUGINSDIR plug-ins and uninstall.exe; there is no nested archive. The
+  // explicit map selects exactly the executable plus the tauri.conf.json
+  // bundle.resources it resolves at run time (scripts/claude-desktop-
+  // auth-helper.cjs, native-menu-icons/*, licenses/*). The vendor installer,
+  // its uninstaller, the NSIS plug-ins and the wizard bitmap never run; the
+  // installer's own Start Menu / registry entries are never written.
+  assert.equal(p.format, "nsis");
+  assert.equal(p.nested, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.equal(Object.keys(p.files).length, 24);
+  for (const [from, to] of Object.entries(p.files)) {
+    assert.equal(from, to);
+    assert.ok(!from.startsWith("$") && !/^uninstall\\.exe$/i.test(from), from);
+  }
+  for (const file of [
+    "cockpit-tools.exe",
+    "scripts/claude-desktop-auth-helper.cjs",
+    "licenses/CLIProxyAPI.txt",
+    "native-menu-icons/codex.svg",
+  ])
+    assert.ok(Object.hasOwn(p.files, file), file);
+  // The map carries no version literal, so an update only swaps URL and digest.
+  assert.ok(!JSON.stringify(p.files).includes(m.version));
+  assert.deepEqual(p.bin, { "cockpit-tools": "cockpit-tools.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "Cockpit Tools", path: "cockpit-tools.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["cockpit-tools"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "jlcodes99/cockpit-tools");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$");
+  assert.equal(
+    r.assetRegex,
+    "^Cockpit\\.Tools_[0-9]+(?:\\.[0-9]+)+_x64-setup\\.exe$",
+  );
+  // The upstream binaries are NotSigned: the .sig assets are Tauri updater
+  // minisign signatures, not Authenticode, so there is no signature gate. The
+  // rule delegates to the GitHub release (asset digest compared) and the
+  // extracted cockpit-tools.exe must report the discovered version in its PE
+  // resource; the two bundle.resources the application resolves at run time
+  // stay required.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  assert.ok(r.required.includes("scripts/claude-desktop-auth-helper.cjs"));
+  assert.ok(r.required.includes("native-menu-icons/codex.svg"));
+});
+
+{
+  const rule = rules["cockpit-tools"];
+  const version = "1.5.6",
+    checksum = "3c5b20a2045a3e926a8552af92afbc19e2f18039f8c13c043af2ec7473c5307b";
+  const asset = `Cockpit.Tools_${version}_x64-setup.exe`;
+  const url = `https://github.com/jlcodes99/cockpit-tools/releases/download/v${version}/${asset}`;
+  const setup = {
+    name: asset,
+    browser_download_url: url,
+    digest: "sha256:" + checksum,
+    size: 41636533,
+  };
+  // The real release also carries an arm64 setup, a WiX MSI, a portable ZIP
+  // (which lacks the bundle.resources), Linux/macOS builds and updater feeds;
+  // only the x64 NSIS setup matches.
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: `Cockpit.Tools_${version}_arm64-setup.exe` },
+      { name: `Cockpit.Tools_${version}_x64_en-US.msi` },
+      { name: `Cockpit.Tools_${version}_x64-portable.zip` },
+      { name: `cockpit-cli_${version}_linux_x86_64.tar.gz` },
+      { name: `latest-windows-x86_64-nsis.json` },
+      { name: asset + ".sig" },
+      setup,
+    ],
+  };
+  test("cockpit-tools discovers only the x64 NSIS setup and preserves recipe semantics", async () => {
+    const candidate = await discover(rule, manifest("cockpit-tools"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    assert.equal(candidate.assetBytes, 41636533);
+    const next = nextManifest(manifest("cockpit-tools"), candidate, rule);
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...manifest("cockpit-tools").platforms["windows-x64"],
+        url: candidate.url,
+        sha256: candidate.sha256,
+      },
+    });
+    validateManifest(next, "cockpit-tools", version);
+  });
+  test("cockpit-tools refuses missing or ambiguous x64 setups, foreign URLs and pre-release tags", async () => {
+    for (const assets of [
+      release.assets.filter((a) => a !== setup),
+      [...release.assets, setup],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("cockpit-tools"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("cockpit-tools"), {
+          json: async () => ({
+            ...release,
+            assets: release.assets.map((a) =>
+              a === setup
+                ? { ...a, browser_download_url: a.browser_download_url.replace("jlcodes99/cockpit-tools", "someone/else") }
+                : a,
+            ),
+          }),
+        }),
+      /Release asset escaped its official repository/,
+    );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("cockpit-tools"), {
+          json: async () => [{ ...release, tag_name: "v" + version + "-beta.1" }],
+        }),
+      /No upstream release satisfies the requested version\/channel/,
+    );
+  });
+}

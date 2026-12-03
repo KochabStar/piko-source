@@ -669,6 +669,13 @@
         "2.2.2": "packages/ai/aionui/package.json"
       },
       "category": "ai"
+    },
+    "cockpit-tools": {
+      "latest": "1.5.5",
+      "versions": {
+        "1.5.5": "packages/ai/cockpit-tools/package.json"
+      },
+      "category": "ai"
     }
   }
 }

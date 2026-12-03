@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-03T08:20:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "cockpit-tools",
+      "version": "1.5.5",
+      "source": "https://github.com/jlcodes99/cockpit-tools/releases/download/v1.5.5/Cockpit.Tools_1.5.5_x64-setup.exe",
+      "discovery": "github-release on jlcodes99/cockpit-tools: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^Cockpit\\.Tools_[0-9]+(?:\\.[0-9]+)+_x64-setup\\.exe$. The same release also carries Cockpit.Tools_<v>_arm64-setup.exe, Cockpit.Tools_<v>_x64_en-US.msi, Cockpit.Tools_<v>_x64-portable.zip, cockpit-cli_<v>_linux_*.tar.gz, Linux/macOS packages, Tauri updater feeds (latest*.json, *.sig) and SHA256SUMS.txt; only the x64 NSIS setup matches. Release v1.5.5 was published 2026-11-29T19:57:01Z (not a pre-release, target main)",
+      "sha256": "3c5b20a2045a3e926a8552af92afbc19e2f18039f8c13c043af2ec7473c5307b",
+      "publisherCheck": "the GitHub asset digest (sha256:3c5b20a2…7473c5307b) equals the independently re-hashed download; discover() compares the asset digest on every update. The rule is trust https because the binaries carry no Authenticode signature; the .sig assets are Tauri updater minisign signatures over the installer, not an Authenticode gate",
+      "archiveBytes": 41636533,
+      "maxBytes": 50331648,
+      "authenticode": {
+        "cockpit-tools.exe": "NotSigned (FileVersion 1.5.5, ProductVersion 1.5.5, ProductName Cockpit Tools, CompanyName jlcodes, PE32+ x64, Subsystem 2 Windows GUI, 176974336 bytes)",
+        "note": "read with Get-AuthenticodeSignature on the 7-Zip expansion of the NSIS entries"
+      },
+      "container": {
+        "outer": "Tauri v2 NSIS installer (tauri.conf.json bundle.windows.nsis.installMode = currentUser), read by the pinned 7-Zip 26.05 as nsis",
+        "nsisEntries": [
+          "cockpit-tools.exe (176974336 bytes, the application)",
+          "scripts/claude-desktop-auth-helper.cjs (19721 bytes; referenced by src-tauri/src/modules/claude_account_desktop_auth.rs)",
+          "native-menu-icons/* (18 files, 2010–753321 bytes; referenced by the macOS native menu provider and listed as bundle.resources)",
+          "licenses/CLIProxyAPI.txt, Primer-Octicons.txt, WorkBuddy-Switch-Next.txt, dnd-kit.txt (1137/1089/1087/1096 bytes)",
+          "$PLUGINSDIR/System.dll, nsDialogs.dll, nsis_tauri_utils.dll, StartMenu.dll, NSISdl.dll, modern-wizard.bmp (installer plug-ins and wizard bitmap, not selected)",
+          "uninstall.exe (vendor uninstaller, no size in the NSIS listing, not selected)"
+        ],
+        "whatTheVendorInstallerDoes": "per-user Tauri NSIS install: expands the entries above into the install directory, writes an uninstaller, a Start Menu shortcut and the uninstall registry key. installer-hooks.nsh only deletes historical shortcut names (Antigravity Cockpit Tools.lnk) and repairs shortcuts for the 1.3.15 updater state; there is no service, driver, protocol handler or elevated step. None of it is executed or installed by the package"
+      },
+      "format": "nsis",
+      "files": "explicit identity map of the 24 flat application entries; $PLUGINSDIR/* and uninstall.exe are excluded. No nested archive (Tauri embeds the web assets in the executable), no stripPrefix, no maxExpandedBytes override",
+      "layout": {
+        "files": 24,
+        "knownExpandedBytes": 178745566,
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "cockpit-tools.exe 176974336 (the only large file; 512 MiB single-file limit not approached)",
+        "required": "cockpit-tools.exe (bin), scripts/claude-desktop-auth-helper.cjs, native-menu-icons/codex.svg"
+      },
+      "commandModel": {
+        "bin": {
+          "cockpit-tools": "cockpit-tools.exe"
+        },
+        "desktop": "Cockpit Tools shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true,
+        "note": "the executable is a Windows GUI application, so the command is a launcher rather than a console CLI; upstream publishes no Windows build of cockpit-cli"
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "native Tauri app_data_dir for identifier com.jlcodes.cockpit-tools (%APPDATA%\\com.jlcodes.cockpit-tools); the application also accepts COCKPIT_TOOLS_DATA_DIR and exposes a settings command to relocate it. The package neither redirects nor snapshots it",
+        "inAppUpdater": "Tauri updater (createUpdaterArtifacts true; latest-windows-x86_64-nsis.json and the .sig files are the updater feed). An in-app update would download the next setup.exe and run the NSIS updater against the managed tree; reinstall from the receipt instead"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.39",
+        "pikoHome": "temporary directory .tmp/cockpit-tools/iso-home with a loopback HTTP copy of this source (index.json and 82 package documents served by a single-process node script on 127.0.0.1:8793); source alias iso",
+        "installed": "iso/cockpit-tools@1.5.5 ('Installed iso/cockpit-tools@1.5.5. Default unchanged.'); the client fetched its own pinned 7-Zip helper for the NSIS layer",
+        "useAfterInstall": "Default and current updated (the PATH warning about the host's own piko shim is the expected isolation notice)",
+        "whichAfterUse": {
+          "cockpit-tools": "apps\\cockpit-tools\\1.5.5\\cockpit-tools.exe"
+        },
+        "listVerified": "yes (iso/cockpit-tools 1.5.5 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: layout named-v1, kind portable, verified true, checksum 3c5b20a2045a3e926a8552af92afbc19e2f18039f8c13c043af2ec7473c5307b, bins cockpit-tools -> cockpit-tools.exe (native), persist [], desktop.shortcuts Cockpit Tools -> cockpit-tools.exe, manifestHash 7c30e7539ce5eb78c7a093bfa0cdb4b754e9953eda8728a17b714d418baeb83a",
+        "installedTreeVsOfficialPayload": "24/24: every installed file byte-identical to the 7-Zip expansion of the NSIS application entries (sha256 diff empty); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "49f73d1f8862c93af52f5908797d2f4ec939576519035a77ac547815d7c23a23",
+        "startMenuLeak": "install/use wrote a real Start Menu launcher, %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\Cockpit Tools.lnk (1287 bytes, target iso-home\\apps\\cockpit-tools\\current\\cockpit-tools.exe); Start Menu placement depends on the Windows user, not on PIKO_HOME. Cleanup followed the corrected procedure: 'piko unuse iso/cockpit-tools' then 'piko uninstall iso/cockpit-tools@1.5.5', after which the client had removed the launcher and Piko Apps held no Cockpit entry; only then were the temporary roots deleted and the HTTP server stopped",
+        "shellSideEffects": "PIKO_HOME was passed per command with env(1) and never exported, so rg/fd/7z in the same shell kept resolving against the host's Piko state",
+        "infoCommand": "'piko info iso/cockpit-tools' printed 'GitHub metadata query through gh failed; check gh auth status --hostname github.com. No anonymous fallback was attempted' although the host's gh is logged in; install/use/which/list were unaffected. Recorded as an observation, not investigated"
+      },
+      "updateModel": "a new version is discovered from the GitHub release (digest compared), downloaded and expanded through the same explicit map; verifyPEVersion must read a FileVersion equal to the discovered version and the two required resources must exist. A future release that renames or drops any mapped entry is blocked ('Explicit mapping entry disappeared') and keeps the published version; an entry added upstream is not installed until the map is reviewed, which is the accepted cost of the explicit NSIS map (same model as baidu-netdisk / wecom's early recipes)"
+    }
+  ],
+  "rejectedAlternatives": [
+    "Cockpit.Tools_1.5.5_x64-portable.zip (58,771,812 bytes, Deflate, sha256 ad97572cbd7fabc9c047eea78d85dad5a30e930a2edfb90312218fc20443ca84): only cockpit-tools.exe, resources/icon.ico and README.txt. scripts/release/build_windows_portable.cjs intends to mirror the installed layout by collecting target/release/resources/, but tauri build never writes bundle.resources there on Windows, so the portable archive lacks scripts/claude-desktop-auth-helper.cjs, native-menu-icons/* and licenses/*. Rejected as an incomplete program",
+    "Cockpit.Tools_1.5.5_x64_en-US.msi (58,765,312 bytes, sha256 335082c6471bbdbeffb50a98e2feddd844a3c4e7585e113769ba5c01d9b58538): same 24 files as the NSIS installer (23 resources byte-identical; the executable is a separate build), but 17 MiB larger and the WiX File table lists every resource twice (lessmsi expands *.duplicate1 copies; readMsiPlan would need the variant-tolerant read). The NSIS installer is the Tauri default Windows channel and the updater target",
+    "nested selection: the Tauri NSIS installer carries no nested archive, so a nested step is not applicable; the explicit files map is required by 'NSIS requires explicit selection'",
+    "layout wecom / baidu: their automatic maps also exclude $* and uninstall.exe, but reusing a package-specific layout name for a different upstream would be misleading; the 24-entry identity map is written out instead",
+    "trust publisher + signature true (the orca / ghost-downloader model): rejected because the executable is NotSigned; GitHub asset digests are still compared",
+    "exposing a cockpit or cockpit-cli command: upstream ships no Windows cockpit-cli build, and the GUI executable is exposed under the package name only",
+    "pinOrigin: not applicable, github-release reads api.github.com and downloads from github.com directly"
+  ],
+  "crossPayloadObservation": "cockpit-tools.exe has the same size (176974336 bytes) but a different SHA-256 in each official artifact: NSIS 49f73d1f8862c93af52f5908797d2f4ec939576519035a77ac547815d7c23a23, MSI b323e6ef03fdb2c48ec4edae6b2f4a51728af357059ba2353fcee2c97807d7f2, portable a89d5a7887bfad56eb1d77c73206df974738aa256b639e5bac6e75be71a024d4. Each artifact is produced by its own tauri build in the release workflow; only the NSIS build is published here and its digest is what the manifest pins",
+  "checks": {
+    "sourceCheck": "82 packages / 176 versions / 82 automatic / 0 manual",
+    "categoryCounts": "runtime 7, ai 11, dev 24, editors 3, desktop 25, games 10, system 2",
+    "updateCheck": "node scripts/update.mjs --check --packages cockpit-tools -> current (github-release discovery, download, SHA-256, layout and PE version were exercised by apply --dry-run and apply --yes; both reported 24 files, 178745566 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false)",
+    "applyRuns": "probe was run against the portable archive first (3 entries) and the draft was then rewritten by hand for the NSIS installer with the explicit map; one transient 'fetch failed' during apply --yes was retried after confirming the URL answered 200. Draft regexes were written with the write tool because a shell-quoted node -e snippet dropped the backslashes from \\.",
+    "tests": "219 total, 218 pass, 1 pre-existing failure: tests/tortoise-recipe.test.mjs invokes a real .ps1 and is blocked by this host's Restricted execution policy; identical before and after the change. The three new cases in tests/software-additions.test.mjs assert the static manifest (nsis + 24-entry identity map without version literals, bin, desktop, no implicit install hooks, github-release/https rule without a signature gate, required resources) and drive discover with a synthetic release containing the arm64 setup, MSI, portable ZIP, Linux CLI and updater feed: only the x64 setup is selected with its digest and size, nextManifest only swaps URL and digest, and missing/duplicated x64 setups, a foreign download URL and a pre-release tag are refused"
+  },
+  "notVerified": [
+    "GUI launch of the unpackaged Cockpit Tools; cockpit-tools.exe was never executed",
+    "Account switching, quota monitoring, wake-up automation and multi-instance management for any of the supported IDEs, including the Claude Desktop auth flow that depends on scripts/claude-desktop-auth-helper.cjs",
+    "The Windows tray / native menu rendering of native-menu-icons/*",
+    "In-application update: expected to download the next setup.exe through the Tauri updater; piko update replaces the managed tree instead and was not compared",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuLeak",
+    "Client update to a future upstream version, uninstall, upgrade and retention-window pruning",
+    "Migration from an existing Cockpit Tools installation; the native app_data_dir is simply shared",
+    "The WiX MSI, portable ZIP, arm64 setup, macOS (x64/arm64/universal dmg), Linux (deb/rpm/AppImage) and cockpit-cli distributions",
+    "Running the vendor installer or uninstaller"
+  ]
+}

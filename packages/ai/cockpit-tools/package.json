@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "name": "cockpit-tools",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "jlcodes99/cockpit-tools",
+    "versionRegex": "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+    "assetRegex": "^Cockpit\\.Tools_[0-9]+(?:\\.[0-9]+)+_x64-setup\\.exe$",
+    "verifyPEVersion": true,
+    "required": [
+      "scripts/claude-desktop-auth-helper.cjs",
+      "native-menu-icons/codex.svg"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "r594266a6abc778ed": {
+      "schemaVersion": 1,
+      "name": "cockpit-tools",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/jlcodes99/cockpit-tools/releases/download/v{version}/Cockpit.Tools_{version}_x64-setup.exe",
+          "sha256": "{sha256}",
+          "format": "nsis",
+          "bin": {
+            "cockpit-tools": "cockpit-tools.exe"
+          },
+          "files": {
+            "cockpit-tools.exe": "cockpit-tools.exe",
+            "licenses/CLIProxyAPI.txt": "licenses/CLIProxyAPI.txt",
+            "licenses/Primer-Octicons.txt": "licenses/Primer-Octicons.txt",
+            "licenses/WorkBuddy-Switch-Next.txt": "licenses/WorkBuddy-Switch-Next.txt",
+            "licenses/dnd-kit.txt": "licenses/dnd-kit.txt",
+            "scripts/claude-desktop-auth-helper.cjs": "scripts/claude-desktop-auth-helper.cjs",
+            "native-menu-icons/antigravity-menu.png": "native-menu-icons/antigravity-menu.png",
+            "native-menu-icons/claude.png": "native-menu-icons/claude.png",
+            "native-menu-icons/codebuddy.png": "native-menu-icons/codebuddy.png",
+            "native-menu-icons/codex.svg": "native-menu-icons/codex.svg",
+            "native-menu-icons/cursor-menu.png": "native-menu-icons/cursor-menu.png",
+            "native-menu-icons/github-copilot.svg": "native-menu-icons/github-copilot.svg",
+            "native-menu-icons/kiro-menu.png": "native-menu-icons/kiro-menu.png",
+            "native-menu-icons/minimax-code.png": "native-menu-icons/minimax-code.png",
+            "native-menu-icons/qoder-cn.png": "native-menu-icons/qoder-cn.png",
+            "native-menu-icons/qoder.png": "native-menu-icons/qoder.png",
+            "native-menu-icons/t3code.png": "native-menu-icons/t3code.png",
+            "native-menu-icons/trae-cn.png": "native-menu-icons/trae-cn.png",
+            "native-menu-icons/trae.png": "native-menu-icons/trae.png",
+            "native-menu-icons/trae-work.png": "native-menu-icons/trae-work.png",
+            "native-menu-icons/windsurf.svg": "native-menu-icons/windsurf.svg",
+            "native-menu-icons/workbuddy.png": "native-menu-icons/workbuddy.png",
+            "native-menu-icons/zcode.png": "native-menu-icons/zcode.png",
+            "native-menu-icons/zed.png": "native-menu-icons/zed.png"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Cockpit Tools",
+                "path": "cockpit-tools.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "1.5.5": {
+      "recipe": "r594266a6abc778ed",
+      "maxBytes": 50331648,
+      "sha256": "3c5b20a2045a3e926a8552af92afbc19e2f18039f8c13c043af2ec7473c5307b"
+    }
+  }
+}
