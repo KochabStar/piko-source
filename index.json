@@ -690,6 +690,13 @@
         "1.4.0": "packages/desktop/recordly/package.json"
       },
       "category": "desktop"
+    },
+    "t3-code": {
+      "latest": "0.1.13",
+      "versions": {
+        "0.1.13": "packages/ai/t3-code/package.json"
+      },
+      "category": "ai"
     }
   }
 }

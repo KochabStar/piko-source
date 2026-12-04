@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-04T07:55:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "t3-code",
+      "version": "0.1.13",
+      "source": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-x64.exe",
+      "discovery": "github-release on pingdotgg/t3code: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^T3-Code-[0-9]+(?:\\.[0-9]+)+-x64\\.exe$. Release v0.1.13 ('T3 Code v0.1.13') was published 2026-11-26T19:32:24Z (not a pre-release, 27 assets, target bc0f04da94f64b5e487c598761a43b4cf06b2ac9) and is what api.github.com .../releases/latest returns. The same release carries T3-Code-0.1.13-arm64.exe, T3-Code-0.1.13-x64.zip / .dmg (+ .blockmap), T3-Code-0.1.13-arm64.zip / .dmg, T3-Code-0.1.13-amd64.deb / arm64.deb, T3-Code-x86_64 / arm64 AppImage, the separate t3-0.1.13-{win32-x64,win32-arm64,linux-x64,linux-arm64,darwin-arm64} CLI archives, electron-builder latest.yml / latest-mac.yml / latest-linux.yml, builder-debug.yml and SHA256SUMS; only the x64 NSIS setup matches. v0.1.14-nightly.<date>.<build> pre-releases are published on the same repository several times a day and are excluded by the stable channel and the tag regex",
+      "sha256": "244f6992aade889b9fae763d8bc41d194992d8f89f70d9a3fdbbfab15ba68594",
+      "publisherCheck": "three independent sources agree on the installer: the GitHub asset digest (sha256:244f6992…ba68594), the re-hashed download (probe, apply --dry-run, apply --yes and update --check each re-downloaded and re-hashed it) and the installer's sha512, which equals the x64 entry of the release's latest.yml (cross-check only; the rule does not read the feed). SHA256SUMS lists only the five t3 CLI archives and not the desktop installers; github-release does not read it. The rule keeps trust publisher because the whole distribution is Authenticode signed by T3 Tools Inc (see authenticode) and app-update.yml names publisherName 'T3 Tools Inc'; the signature gate is checked on the downloaded installer itself on every update",
+      "archiveBytes": 395318896,
+      "maxBytes": 404750336,
+      "authenticode": {
+        "T3-Code-0.1.13-x64.exe": "Valid, CN=T3 Tools Inc, timestamped (FileVersion 0.1.13, ProductVersion 0.1.13, CompanyName T3 Tools, ProductName T3 Code (Beta))",
+        "T3 Code (Beta).exe": "Valid, CN=T3 Tools Inc, timestamped (FileVersion 0.1.13, ProductVersion 0.1.13.0, CompanyName T3 Tools, ProductName T3 Code (Beta), 245843632 bytes)",
+        "resources/elevate.exe": "Valid, CN=T3 Tools Inc (Elevate Application 1, 0, 0, 2894, Johannes Passing)",
+        "resources/resource-monitor/t3-resource-monitor.exe": "Valid, CN=T3 Tools Inc",
+        "resources/node_modules/@cursor/sdk-win32-x64/bin/rg.exe": "Valid, CN=T3 Tools Inc",
+        "resources/server.asar.unpacked/node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe": "Valid, CN=T3 Tools Inc (Windows Terminal conpty 1.25.2603.03002, Microsoft Corporation)",
+        "$R0/Uninstall T3 Code (Beta).exe": "Valid, CN=T3 Tools Inc (FileVersion 0.1.13, 222184 bytes; vendor uninstaller, not selected)",
+        "note": "read with Get-AuthenticodeSignature on the installer, on the 7-Zip expansion of the NSIS entries and on the expansion of app-64.7z"
+      },
+      "container": {
+        "outer": "electron-builder NSIS installer read by the pinned 7-Zip 26.05 as nsis (8 entries, PE overlay; only app-64.7z has a listed size, the plug-ins sit in the solid data block)",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (394649099 bytes, the application)",
+          "$PLUGINSDIR/System.dll, StdUtils.dll, SpiderBanner.dll, nsExec.dll, nsis7z.dll, WinShell.dll (installer plug-ins, not selected)",
+          "$R0/Uninstall T3 Code (Beta).exe (vendor uninstaller, not selected)"
+        ],
+        "inner": "app-64.7z expands to 66 files / 908651520 bytes: T3 Code (Beta).exe, Electron runtime (chrome_*_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL/libGLESv2 are absent, locales/en-US.pak, resources.pak, snapshot_blob.bin, v8_context_snapshot.bin, vk_swiftshader.dll + vk_swiftshader_icd.json, vulkan-1.dll), LICENSE.electron.txt, LICENSES.chromium.html, resources/app.asar (20901860), resources/server.asar (272267417, the orchestrating server the desktop app drives), resources/app-update.yml, resources/elevate.exe, resources/wsl-runtime.tar.gz (185312913) + resources/wsl-runtime.tar.gz.sha256 (the Linux x64 server runtime for WSL, byte-identical to t3-0.1.13-linux-x64.tar.gz: sha256 64e0f8446d3f618b157d4e5a0a6808ab3c8bf1a1b3e44eab3100e554be05e5d7 equals both the pinned sidecar and the GitHub asset digest of the CLI archive), resources/resource-monitor/t3-resource-monitor.exe (duplicated under resources/app.asar.unpacked/apps/desktop/prod-resources/), resources/node_modules/@cursor/sdk-win32-x64/{README.md,package.json,bin/{cursorsandbox.exe,rg.exe},vendor/{tree-sitter,tree-sitter-bash}}, resources/app.asar.unpacked/node_modules/{@clerk/electron-passkeys(-win32-x64-msvc),@crowecawcaw/xa11y-win32-x64-msvc,@napi-rs/keyring(-win32-x64-msvc),@yuuang/ffi-rs-win32-(ia32|x64)-msvc}/*.node, resources/server.asar.unpacked/node_modules/{@ff-labs/fff-bin-win32-x64/fff_c.dll,@koromix/koffi-win32-x64/win32_x64/koffi.node,@transcribe-cpp/win32-x64-cpu-vulkan/{ggml*.dll,transcribe.dll} (whisper.cpp),@yuuang/ffi-rs-win32-(ia32|x64)-msvc,node-pty/{prebuilds/win32-x64/conpty,third_party/conpty/1.25.260303002/win10-x64}/{OpenConsole.exe,conpty.dll,*.node}}",
+        "whatTheVendorInstallerDoes": "per-user electron-builder NSIS install (the vendor also ships winget T3Tools.T3Code, a Scoop manifest and Homebrew): extracts app-64.7z with nsis7z, writes the uninstaller, a Start Menu shortcut and the uninstall registry key. None of it is executed or installed by the package"
+      },
+      "format": "nsis",
+      "files": "nested $PLUGINSDIR/app-64.7z (7z) only; $PLUGINSDIR/* and $R0/Uninstall T3 Code (Beta).exe are excluded. No explicit map, no stripPrefix, no maxExpandedBytes override (same model as lody / lobehub / aionui / openscreen)",
+      "layout": {
+        "files": 66,
+        "knownExpandedBytes": 1303300619,
+        "knownExpandedBytesExplanation": "the expanded application (908651520) plus the intermediate app-64.7z itself (394649099); within the 2 GiB default",
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "resources/server.asar 272267417, T3 Code (Beta).exe 245843632, resources/wsl-runtime.tar.gz 185312913, ggml-vulkan.dll 43665072 (512 MiB single-file limit not approached)",
+        "required": "T3 Code (Beta).exe (bin and shortcut), resources/app.asar, resources/server.asar, resources/app-update.yml"
+      },
+      "commandModel": {
+        "bin": {
+          "t3-code": "T3 Code (Beta).exe"
+        },
+        "desktop": "T3 Code shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true,
+        "note": "the executable is a Windows GUI application, so the command is a launcher rather than a console CLI. The upstream `t3` CLI is a separate archive (t3-<v>-win32-x64.zip, installed by t3.codes/install.ps1 into ~/.local/bin) and is neither bundled nor exposed; the vendored Cursor SDK rg.exe / cursorsandbox.exe, the conpty OpenConsole.exe and the resource monitor are kept as inert files"
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "Electron's default userData (the product name is 'T3 Code (Beta)', so %APPDATA%\\T3 Code (Beta); app.setPath calls inside app.asar were not audited). The package neither redirects nor snapshots it",
+        "inAppUpdater": "electron-updater (resources/app-update.yml: provider github, owner pingdotgg, repo t3code, releaseType release, updaterCacheDirName t3code-updater, publisherName T3 Tools Inc). An in-app update would download the next installer and run it against the managed tree; reinstall from the receipt instead. The server half is updated through Settings → Environments, not through app-update.yml"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.39",
+        "pikoHome": "temporary directory .tmp/t3/iso-home with a loopback HTTP copy of this source (index.json and 85 package documents served by .tmp/t3/serve.mjs on 127.0.0.1:8795, root-confined and limited to /index.json and /packages/**); source alias iso",
+        "installed": "iso/t3-code@0.1.13 ('Installed iso/t3-code@0.1.13. Default unchanged.'); the client fetched its own pinned 7-Zip helper for the NSIS and 7z layers",
+        "useAfterInstall": "Default and current updated (the PATH warning about the host's own piko shim is the expected isolation notice)",
+        "whichAfterUse": {
+          "t3-code": "apps\\t3-code\\0.1.13\\T3 Code (Beta).exe"
+        },
+        "listVerified": "yes (iso/t3-code 0.1.13 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: layout named-v1, kind portable, verified true, checksum 244f6992aade889b9fae763d8bc41d194992d8f89f70d9a3fdbbfab15ba68594, bins t3-code -> T3 Code (Beta).exe (native), persist [], desktop.shortcuts T3 Code -> T3 Code (Beta).exe, manifestHash 177b0c4736b46fa0bdda11f9c2b3e2caeaa6c6c809abc1703e7b8f0aaf3a8cd0",
+        "installedTreeVsOfficialPayload": "66/66: every installed file byte-identical to the 7-Zip expansion of app-64.7z (sha256 diff empty, 908651520 bytes of payload, 908652437 bytes on disk); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "069433a52fd1697b9a0bece66574f47e215bd9361f0d830756f819dd58b35006",
+        "startMenuLeak": "install/use wrote a real Start Menu launcher, %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\T3 Code.lnk (1207 bytes, target apps\\t3-code\\current\\T3 Code (Beta).exe inside the isolated root); Start Menu placement depends on the Windows user, not on PIKO_HOME. The folder held no T3 Code entry before the test. Cleanup followed the corrected procedure: 'piko unuse iso/t3-code' then 'piko uninstall iso/t3-code@0.1.13', after which the client had removed the launcher and Piko Apps held no T3 Code entry (the other 30 launchers were untouched: only the folder's own mtime changed); only then were the temporary root deleted and the HTTP server stopped",
+        "shellSideEffects": "PIKO_HOME was exported only inside the two bash invocations that ran the isolated piko commands (install/use/which/list and unuse/uninstall/list); no other tool was invoked from those shells afterwards"
+      },
+      "updateModel": "a new version is discovered from the GitHub release (releases/latest first, digest compared), downloaded once, its Authenticode signature must be Valid, and it is expanded through the same nested step; verifyPEVersion must read a FileVersion equal to the discovered version and the required paths must exist. An upstream change of the inner archive name, a dropped server.asar or an unsigned installer is blocked ('Declared nested payload disappeared' / 'Required application entry missing' / 'Distribution signature is not Valid') and keeps the published version until the recipe is reviewed"
+    }
+  ],
+  "rejectedAlternatives": [
+    "t3-code: T3-Code-0.1.13-x64.zip (237350889 bytes, the electron-builder zip target). Not inspected: the NSIS installer is the vendor's default Windows channel (winget, Scoop, the download page and the electron-updater feed all point at the exe), and the nested-7z model is already proven on five other electron-builder packages",
+    "t3-code: t3-0.1.13-win32-x64.zip (170018815 bytes). It is the separate `t3` CLI archive, not the desktop app; it is not bundled and no `t3` command is exposed",
+    "t3-code: exposing resources/node_modules/@cursor/sdk-win32-x64/bin/rg.exe or the conpty OpenConsole.exe as commands. Rejected: they are vendored build tools of the application, kept as inert files",
+    "t3-code: trust https like lody / lobehub / openscreen. Rejected: unlike those, upstream signs the installer, the main executable, elevate.exe and every native helper (Authenticode Valid, CN=T3 Tools Inc) and names the publisher in app-update.yml, which is exactly the premise the project reserves publisher trust for; the GitHub asset digest is compared regardless",
+    "pinOrigin: not applicable, github-release reads api.github.com and downloads from github.com directly"
+  ],
+  "checks": {
+    "sourceCheck": "85 packages / 179 versions / 85 automatic / 0 manual",
+    "categoryCounts": "runtime 7, ai 12, dev 24, editors 3, desktop 27, games 10, system 2",
+    "updateCheck": "node scripts/update.mjs --check --packages t3-code -> current (github-release discovery compared the asset digest, the download re-passed the signature gate, verifyPEVersion and the required paths)",
+    "applyRuns": "probe (asset URL passed directly with --version 0.1.13 --category ai; SHA-256, format nsis, nested $PLUGINSDIR/app-64.7z and the uninstaller candidate reported) -> hand-completed draft (bin, desktop, upstream with signature true / verifyPEVersion / required / trust publisher) -> apply --dry-run (66 files, 1303300619 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false) -> apply --yes wrote packages/ai/t3-code/package.json, index.json and the upstream policy",
+    "tests": "228 total, 227 pass, 1 pre-existing failure: tests/tortoise-recipe.test.mjs invokes a real .ps1 and is blocked by this host's Restricted execution policy; identical before and after the change. The three new cases in tests/software-additions.test.mjs assert the static manifest (nsis + nested 7z only, no map / stripPrefix / overlay / downloads, bin and shortcut, no implicit install hooks, the {version} template URL, github-release with signature true, verifyPEVersion, publisher trust and the four required paths) and drive discover with a synthetic release listing the arm64 setup, the zip / dmg / deb / AppImage builds, the CLI archives, feeds, blockmaps and SHA256SUMS: only the x64 setup is selected with its digest and size, nextManifest swaps URL and digest while the nested step stays byte-identical, and missing/duplicated x64 setups, a foreign download URL and a nightly tag are refused"
+  },
+  "notVerified": [
+    "GUI launch of T3 Code; T3 Code (Beta).exe was never executed",
+    "Provider setup (Codex, Claude Code, Cursor CLI, ...), threads, the in-app browser, the WSL runtime (resources/wsl-runtime.tar.gz is installed but never unpacked by the package), dictation / whisper.cpp transcription, passkeys / keyring / xa11y native modules, the resource monitor and the Cursor SDK sandbox",
+    "In-application update: expected to download the next installer through electron-updater; piko update replaces the managed tree instead and was not compared",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuLeak",
+    "Client update to a future upstream version, uninstall after real use, upgrade and retention-window pruning",
+    "Migration from an existing T3 Code installation (winget, Scoop or the vendor installer); the Electron userData directory is simply shared",
+    "The arm64 setup, portable zip, macOS dmg/zip, Linux deb/AppImage distributions, the t3 CLI archives and the winget / Scoop / Homebrew packages"
+  ]
+}

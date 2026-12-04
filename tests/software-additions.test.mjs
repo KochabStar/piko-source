@@ -1356,3 +1356,166 @@ test("recordly expands app-64.7z and selects the wallpaper mp4 electron-builder 
     );
   });
 }
+
+test("t3-code unpacks only the nested 7z of the signed electron-builder NSIS installer", () => {
+  const m = manifest("t3-code"),
+    p = platform("t3-code");
+  validateManifest(m, "t3-code", m.version);
+  // T3 Code ships as an electron-builder NSIS installer whose only payload is
+  // app-64.7z. The package expands that archive and nothing else: the vendor
+  // installer (its product name is "T3 Code (Beta)"), the uninstaller, the
+  // NSIS plug-ins and resources/elevate.exe never run.
+  assert.equal(p.format, "nsis");
+  assert.deepEqual(p.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(p.files, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.equal(p.overlay, undefined);
+  assert.deepEqual(p.bin, { "t3-code": "T3 Code (Beta).exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "T3 Code", path: "T3 Code (Beta).exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  // The loaded manifest is the template expanded for the current version; the
+  // recipe keeps the {version} placeholders for later releases.
+  assert.equal(
+    p.url,
+    "https://github.com/pingdotgg/t3code/releases/download/v{version}/T3-Code-{version}-x64.exe".replaceAll(
+      "{version}",
+      m.version,
+    ),
+  );
+  assert.equal(new URL(p.url).search, "");
+  const r = rules["t3-code"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "pingdotgg/t3code");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$");
+  // T3-Code.<v>-x64.exe only: the arm64 setup, the portable x64 zip, the
+  // dmg builds, the Linux packages, the separate t3 CLI archives, the
+  // electron-builder latest*.yml feeds, the blockmaps and SHA256SUMS do not
+  // match.
+  assert.equal(r.assetRegex, "^T3-Code-[0-9]+(?:\\.[0-9]+)+-x64\\.exe$");
+  // Unlike the unsigned lody / lobehub / openscreen line, upstream signs the
+  // installer (Authenticode Valid, CN=T3 Tools Inc) and names that publisher in
+  // app-update.yml, so the rule keeps the signature gate and publisher trust
+  // on top of the compared GitHub asset digest; the extracted main executable
+  // must report the discovered version in its PE resource.
+  assert.equal(r.signature, true);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "publisher");
+  for (const file of [
+    "T3 Code (Beta).exe",
+    "resources/app.asar",
+    "resources/server.asar",
+    "resources/app-update.yml",
+  ])
+    assert.ok(r.required.includes(file), file);
+});
+
+{
+  const rule = rules["t3-code"];
+  const version = "0.1.20",
+    checksum = "244f6992aade889b9fae763d8bc41d194992d8f89f70d9a3fdbbfab15ba68594";
+  const asset = `T3-Code-${version}-x64.exe`;
+  const url = `https://github.com/pingdotgg/t3code/releases/download/v${version}/${asset}`;
+  const setup = {
+    name: asset,
+    browser_download_url: url,
+    digest: "sha256:" + checksum,
+    size: 395318896,
+  };
+  // The real release also carries the arm64 setup, x64 / arm64 zip and dmg,
+  // Linux deb / AppImage, the t3 CLI archives, electron-builder feeds,
+  // blockmaps and SHA256SUMS; only the x64 setup matches.
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: "builder-debug.yml" },
+      { name: "latest.yml" },
+      { name: "latest-mac.yml" },
+      { name: "latest-linux.yml" },
+      { name: "SHA256SUMS" },
+      { name: `T3-Code-${version}-arm64.exe` },
+      { name: `T3-Code-${version}-arm64.exe.blockmap` },
+      { name: `T3-Code-${version}-x64.zip` },
+      { name: `T3-Code-${version}-x64.zip.blockmap` },
+      { name: `T3-Code-${version}-x64.dmg` },
+      { name: `T3-Code-${version}-x64.dmg.blockmap` },
+      { name: `T3-Code-${version}-amd64.deb` },
+      { name: `t3-${version}-win32-x64.zip` },
+      { name: `t3-${version}-win32-arm64.zip` },
+      { name: `t3-${version}-linux-x64.tar.gz` },
+      { name: asset + ".blockmap" },
+      setup,
+    ],
+  };
+  test("t3-code discovers only the x64 setup and preserves recipe semantics", async () => {
+    const candidate = await discover(rule, manifest("t3-code"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    assert.equal(candidate.assetBytes, 395318896);
+    const next = nextManifest(manifest("t3-code"), candidate, rule);
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...manifest("t3-code").platforms["windows-x64"],
+        url: candidate.url,
+        sha256: candidate.sha256,
+      },
+    });
+    validateManifest(next, "t3-code", version);
+  });
+  test("t3-code refuses missing or ambiguous x64 setups, foreign URLs and nightly tags", async () => {
+    for (const assets of [
+      release.assets.filter((a) => a !== setup),
+      [...release.assets, setup],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("t3-code"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("t3-code"), {
+          json: async () => ({
+            ...release,
+            assets: release.assets.map((a) =>
+              a === setup
+                ? { ...a, browser_download_url: a.browser_download_url.replace("pingdotgg/t3code", "someone/else") }
+                : a,
+            ),
+          }),
+        }),
+      /Release asset escaped its official repository/,
+    );
+    // v0.1.14-nightly.<date>.<build> pre-releases are published on the same
+    // repository several times a day; neither the tag regex nor the stable
+    // channel admits them.
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("t3-code"), {
+          json: async () => [{ ...release, tag_name: "v0.1.14-nightly.20261204.5690", prerelease: true }],
+        }),
+      /No upstream release satisfies the requested version\/channel/,
+    );
+  });
+}
