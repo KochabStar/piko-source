@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "name": "openscreen",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "getopenscreen/openscreen",
+    "versionRegex": "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+    "assetRegex": "^Openscreen\\.Setup\\.[0-9]+(?:\\.[0-9]+)+-x64\\.exe$",
+    "verifyPEVersion": true,
+    "required": [
+      "Openscreen.exe",
+      "resources/app.asar",
+      "resources/app-update.yml",
+      "resources/electron/native/bin/win32-x64/wgc-capture.exe",
+      "resources/electron/native/bin/win32-x64/ffmpeg-shared.exe"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "r877be08425d0f560": {
+      "schemaVersion": 1,
+      "name": "openscreen",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/getopenscreen/openscreen/releases/download/v{version}/Openscreen.Setup.{version}-x64.exe",
+          "sha256": "{sha256}",
+          "format": "nsis",
+          "bin": {
+            "openscreen": "Openscreen.exe"
+          },
+          "nested": [
+            {
+              "path": "$PLUGINSDIR/app-64.7z",
+              "format": "7z"
+            }
+          ],
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "OpenScreen",
+                "path": "Openscreen.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "2.4.0": {
+      "recipe": "r877be08425d0f560",
+      "maxBytes": 188743680,
+      "sha256": "0dd637c78b9d29bfe124ef9bad9adb9f87bf44bc2a65ddac2fc3df3b33c73562"
+    }
+  }
+}

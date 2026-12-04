@@ -676,6 +676,20 @@
         "1.5.5": "packages/ai/cockpit-tools/package.json"
       },
       "category": "ai"
+    },
+    "openscreen": {
+      "latest": "2.4.0",
+      "versions": {
+        "2.4.0": "packages/desktop/openscreen/package.json"
+      },
+      "category": "desktop"
+    },
+    "recordly": {
+      "latest": "1.4.0",
+      "versions": {
+        "1.4.0": "packages/desktop/recordly/package.json"
+      },
+      "category": "desktop"
     }
   }
 }

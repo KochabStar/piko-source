@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-04T01:45:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "recordly",
+      "version": "1.4.0",
+      "source": "https://github.com/webadderallorg/Recordly/releases/download/v1.4.0/Recordly-windows-x64.exe",
+      "discovery": "github-release on webadderallorg/Recordly: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^Recordly-windows-x64\\.exe$. The Windows asset name carries no version; the version comes from the tag. The same release also carries Recordly-arm64.dmg, Recordly-x64.dmg/.zip (+ .blockmap), Recordly-linux-x64.AppImage, electron-builder latest.yml / latest-mac.yml / latest-linux.yml and SHA256SUMS.txt; none matches. Release v1.4.0 was published 2026-09-08T04:34:51Z (not a pre-release, target main). v2.0.0-beta.3 (2026-12-01) and the other 2.0 betas are pre-releases and are excluded by the stable channel and the tag regex",
+      "sha256": "08f20bafb0d6cf82399b6e4d8d12f58cbf1821a1d93abdd1e944bb9727b66b20",
+      "publisherCheck": "three independent sources agree on the installer digest: the GitHub asset digest (sha256:08f20baf…7b66b20), upstream SHA256SUMS.txt (08f20baf…7b66b20 Recordly-windows-x64.exe) and the re-hashed download; discover() compares the asset digest on every update. The installer's sha512 also equals the value in the release's latest.yml (cross-check only; the rule does not read the feed). The rule is trust https because the binaries carry no Authenticode signature",
+      "archiveBytes": 185307721,
+      "maxBytes": 193986560,
+      "authenticode": {
+        "Recordly.exe": "NotSigned (FileVersion 1.4.0, ProductVersion 1.4.0.0, ProductName Recordly, CompanyName webadderall, 225463296 bytes)",
+        "resources/elevate.exe": "NotSigned (Elevate Application 1, 0, 0, 2894, Johannes Passing; the same helper ships in OpenScreen)",
+        "$R0/Uninstall Recordly.exe": "NotSigned (vendor uninstaller, not selected)",
+        "note": "read with Get-AuthenticodeSignature on the 7-Zip expansions of the NSIS entries and of app-64.7z"
+      },
+      "container": {
+        "outer": "electron-builder NSIS installer read by the pinned 7-Zip 26.05 as nsis (11 entries)",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (181083908 bytes, the application; the only top-level entry whose size the NSIS listing exposes)",
+          "resources/assets/wallpapers/wispysky.mp4 (3581722 bytes; a top-level NSIS entry that electron-builder kept outside the 7z — referenced once by resources/app.asar in its wallpaper list)",
+          "$PLUGINSDIR/System.dll, UAC.dll, StdUtils.dll, nsDialogs.dll, nsExec.dll, nsis7z.dll, WinShell.dll, modern-wizard.bmp (installer plug-ins and wizard bitmap, not selected)",
+          "$R0/Uninstall Recordly.exe (vendor uninstaller, not selected)"
+        ],
+        "inner": "app-64.7z expands to 224 files / 589972729 bytes: Recordly.exe, Electron 43 runtime, locales, resources/app.asar, resources/app-update.yml, resources/elevate.exe, resources/assets/wallpapers/* (38 jpeg/jpg stills), resources/app.asar.unpacked/{electron/native/bin/{win32-x64,darwin-*,}, node_modules/{capturekit,ffmpeg-static,ffprobe-static,uiohook-napi}}",
+        "whatTheVendorInstallerDoes": "per-user electron-builder NSIS install: extracts app-64.7z with nsis7z into the install directory, writes the top-level mp4, the uninstaller, a Start Menu shortcut and the uninstall registry key. None of it is executed or installed by the package"
+      },
+      "format": "nsis",
+      "files": "combined downloads over the same URL and digest (the wps-office model): download 1 is nsis + nested $PLUGINSDIR/app-64.7z (7z) and expands the whole application; download 2 is nsis with an explicit identity map that selects only resources/assets/wallpapers/wispysky.mp4 from the NSIS top level. The two trees share no path, so overlay is NOT declared. No stripPrefix, no maxExpandedBytes override",
+      "layout": {
+        "files": 225,
+        "knownExpandedBytes": 771056637,
+        "unknownSizeFiles": 1,
+        "unknownSizeExplanation": "the mp4 is a top-level NSIS entry inside the installer's solid data block; 7-Zip exposes no per-file size for it (only app-64.7z is sized). The client enforces the byte limit on what it writes; the isolated install produced exactly 3581722 bytes",
+        "reviewSensitive": false,
+        "largestFiles": "Recordly.exe 225463296, resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe 82797568, ffprobe.exe 63059968 (512 MiB single-file limit not approached)",
+        "required": "Recordly.exe (bin), resources/app.asar, resources/app-update.yml, resources/app.asar.unpacked/electron/native/bin/win32-x64/wgc-capture.exe, resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe, resources/assets/wallpapers/wispysky.mp4"
+      },
+      "whyCombinedDownloads": "nested is a chain (each step extracts from the previous layer), so a single download cannot reach both app-64.7z and the sibling top-level mp4. The single-download draft failed apply --dry-run with 'Required application entry missing: resources/assets/wallpapers/wispysky.mp4', which is exactly the gate that should refuse an incomplete tree. The published recipe was generated through appendManifest so the recipe id (rbb6573a69aadafc3) follows the same derivation as every other package; loadCatalog resolved the template back to the concrete manifest byte for byte",
+      "commandModel": {
+        "bin": {
+          "recordly": "Recordly.exe"
+        },
+        "desktop": "Recordly shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true,
+        "note": "the executable is a Windows GUI application, so the command is a launcher rather than a console CLI"
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "Electron's default userData under %APPDATA%\\Recordly (app.setPath calls inside app.asar were not audited). The package neither redirects nor snapshots it",
+        "inAppUpdater": "electron-updater (resources/app-update.yml: provider github, owner webadderall, repo Recordly, publishAutoUpdate true). An in-app update would download the next installer and run it against the managed tree; reinstall from the receipt instead"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.39",
+        "pikoHome": "temporary directory .tmp/rec/iso-home with a loopback HTTP copy of this source (index.json and 84 package documents served by a single-process node script on 127.0.0.1:8794); source alias iso",
+        "installed": "iso/recordly@1.4.0 ('Installed iso/recordly@1.4.0. Default unchanged.'); the client fetched its own pinned 7-Zip helper for the NSIS and 7z layers",
+        "useAfterInstall": "Default and current updated (the PATH warning about the host's own piko shim is the expected isolation notice)",
+        "whichAfterUse": {
+          "recordly": "apps\\recordly\\1.4.0\\Recordly.exe"
+        },
+        "listVerified": "yes (iso/recordly 1.4.0 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: layout named-v1, kind portable, verified true, checksum a27f14a0dccd07af2b66ccc78d0c1f7208d1a58ff550b77abb00a79630ea497a, bins recordly -> Recordly.exe (native), persist [], desktop.shortcuts Recordly -> Recordly.exe, manifestHash 471356a56628abac00c5f2df519175fad7b19bb69eeaac30e3d63fbce28cc226",
+        "installedTreeVsOfficialPayload": "225/225: every installed file byte-identical to the 7-Zip expansion of app-64.7z plus the top-level NSIS mp4 (sha256 diff empty); the only extra file is the .piko-install.json receipt. resources/assets/wallpapers/wispysky.mp4 installed at exactly 3581722 bytes",
+        "installedMainExeSha256": "9ee08853a9a5b5e9955be9c7d376014d4d58254853948b2d45aed9a069cfef27",
+        "startMenuLeak": "install/use wrote a real Start Menu launcher, %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\Recordly.lnk (1199 bytes); Start Menu placement depends on the Windows user, not on PIKO_HOME. Cleanup followed the corrected procedure: 'piko unuse iso/recordly' then 'piko uninstall iso/recordly@1.4.0', after which the client had removed the launcher and Piko Apps held no Recordly entry; only then were the temporary root deleted and the HTTP server stopped",
+        "shellSideEffects": "PIKO_HOME was exported only inside the single bash invocation that ran the isolated piko commands; no other tool was invoked from that shell afterwards"
+      },
+      "updateModel": "a new version is discovered from the GitHub release (digest compared), downloaded once and expanded through both downloads (nextManifest moves URL and digest of every download that shares the first download's URL). verifyPEVersion must read a FileVersion equal to the discovered version and the required paths must exist. A future release that renames or drops wispysky.mp4, or that moves it into app-64.7z, is blocked ('Explicit mapping entry disappeared' / 'Required application entry missing') and keeps the published version until the map is reviewed"
+    },
+    {
+      "name": "openscreen",
+      "version": "2.4.0",
+      "source": "https://github.com/getopenscreen/openscreen/releases/download/v2.4.0/Openscreen.Setup.2.4.0-x64.exe",
+      "discovery": "github-release on getopenscreen/openscreen: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^Openscreen\\.Setup\\.[0-9]+(?:\\.[0-9]+)+-x64\\.exe$. The same release also carries Openscreen.Setup.2.4.0-arm64.exe (+ .blockmap), Openscreen-Linux-2.4.0.{AppImage(.zsync),deb,pacman,rpm}, Openscreen-macOS-{Apple-Silicon,Intel}-2.4.0.dmg, Openscreen-Mac-{arm64,x64}-2.4.0.zip and electron-builder latest*.yml; only the x64 setup matches. Release v2.4.0 was published 2026-11-23T22:04:21Z (not a pre-release; target is the release commit)",
+      "sha256": "0dd637c78b9d29bfe124ef9bad9adb9f87bf44bc2a65ddac2fc3df3b33c73562",
+      "publisherCheck": "the GitHub asset digest (sha256:0dd637c7…3c73562) equals the independently re-hashed download; discover() compares the asset digest on every update. The installer's sha512 also equals the x64 entry in the release's latest.yml (cross-check only; the rule does not read the feed). The rule is trust https because the binaries carry no Authenticode signature",
+      "archiveBytes": 179442222,
+      "maxBytes": 188743680,
+      "authenticode": {
+        "Openscreen.exe": "NotSigned (FileVersion 2.4.0, ProductVersion 2.4.0.0, ProductName Openscreen, CompanyName Etienne Lescot, 223298048 bytes)",
+        "resources/elevate.exe": "NotSigned (Elevate Application 1, 0, 0, 2894, Johannes Passing)",
+        "$R0/Uninstall Openscreen.exe": "NotSigned (vendor uninstaller, not selected)",
+        "note": "read with Get-AuthenticodeSignature on the 7-Zip expansions of the NSIS entries and of app-64.7z"
+      },
+      "container": {
+        "outer": "electron-builder NSIS installer read by the pinned 7-Zip 26.05 as nsis (10 entries)",
+        "nsisEntries": [
+          "$PLUGINSDIR/app-64.7z (178467683 bytes, the only payload)",
+          "$PLUGINSDIR/System.dll, UAC.dll, StdUtils.dll, nsDialogs.dll, nsExec.dll, nsis7z.dll, WinShell.dll, modern-wizard.bmp (installer plug-ins and wizard bitmap, not selected)",
+          "$R0/Uninstall Openscreen.exe (vendor uninstaller, not selected)"
+        ],
+        "inner": "app-64.7z expands to 149 files / 597092561 bytes: Openscreen.exe, Electron runtime, locales, resources/app.asar, resources/app-update.yml, resources/{LICENSE,THIRD-PARTY-LICENSES.txt,THIRD-PARTY-NOTICES.md,elevate.exe}, resources/electron/native/bin/win32-x64/* (24 native binaries: wgc-capture.exe, cursor-sampler.exe, ffmpeg-shared.exe, avcodec/avdevice/avfilter/avformat/avutil/swresample/swscale DLLs, whisper.dll, whisper-stt-server.exe, parakeet.dll, onnxruntime.dll, ggml-*.dll, compositor_view.node, msvcp140/vcruntime140 DLLs), resources/cursors/*, resources/fonts/*, resources/wallpapers/thumbs, resources/mediapipe/selfie_segmentation",
+        "whatTheVendorInstallerDoes": "electron-builder NSIS install (the vendor also offers the Microsoft Store build): extracts app-64.7z with nsis7z, writes the uninstaller, a Start Menu shortcut and the uninstall registry key. None of it is executed or installed by the package"
+      },
+      "format": "nsis",
+      "files": "nested $PLUGINSDIR/app-64.7z (7z) only; $PLUGINSDIR/* and $R0/Uninstall Openscreen.exe are excluded. No explicit map, no stripPrefix, no maxExpandedBytes override (same model as lody / lobehub / aionui)",
+      "layout": {
+        "files": 149,
+        "knownExpandedBytes": 775560244,
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "largestFiles": "Openscreen.exe 223298048, avcodec-62.dll 70876672, ggml-vulkan.dll 69206528 (512 MiB single-file limit not approached)",
+        "required": "Openscreen.exe (bin), resources/app.asar, resources/app-update.yml, resources/electron/native/bin/win32-x64/wgc-capture.exe, resources/electron/native/bin/win32-x64/ffmpeg-shared.exe"
+      },
+      "commandModel": {
+        "bin": {
+          "openscreen": "Openscreen.exe"
+        },
+        "desktop": "OpenScreen shortcut declared; requires separate integrate --desktop preview/confirmation",
+        "noShellNoBootstrapNoAdmin": true,
+        "note": "the executable is a Windows GUI application, so the command is a launcher rather than a console CLI; the upstream 'demo skill' for AI agents is installed by npx into the agent, not by this package"
+      },
+      "stateModel": {
+        "persist": "none declared",
+        "userData": "Electron's default userData under %APPDATA%\\openscreen (not audited). The package neither redirects nor snapshots it",
+        "inAppUpdater": "electron-updater (resources/app-update.yml: provider github, owner getopenscreen, repo openscreen, updaterCacheDirName openscreen-updater). An in-app update would download the next installer and run it against the managed tree; reinstall from the receipt instead"
+      },
+      "isolatedInstall": {
+        "client": "piko 0.4.39",
+        "pikoHome": "the same temporary .tmp/rec/iso-home and loopback source as recordly",
+        "installed": "iso/openscreen@2.4.0 ('Installed iso/openscreen@2.4.0. Default unchanged.')",
+        "useAfterInstall": "Default and current updated",
+        "whichAfterUse": {
+          "openscreen": "apps\\openscreen\\2.4.0\\Openscreen.exe"
+        },
+        "listVerified": "yes (iso/openscreen 2.4.0 SELECTED * VERIFIED yes)",
+        "receipt": ".piko-install.json: layout named-v1, kind portable, verified true, checksum 0dd637c78b9d29bfe124ef9bad9adb9f87bf44bc2a65ddac2fc3df3b33c73562, bins openscreen -> Openscreen.exe (native), persist [], desktop.shortcuts OpenScreen -> Openscreen.exe, manifestHash 55e0a620dea328ec6561010cb99a60d0b3d02c10dc03c46ed56bbaa36e08cc30",
+        "installedTreeVsOfficialPayload": "149/149: every installed file byte-identical to the 7-Zip expansion of app-64.7z (sha256 diff empty); the only extra file is the .piko-install.json receipt",
+        "installedMainExeSha256": "55577781ced10b641eb11f5a9db26bbace49dd18858401580e37cbf9992b5002",
+        "startMenuLeak": "install/use wrote %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Piko Apps\\OpenScreen.lnk (1215 bytes); reclaimed the same way ('piko unuse iso/openscreen', 'piko uninstall iso/openscreen@2.4.0') before the temporary root was removed; Piko Apps held no OpenScreen entry afterwards"
+      },
+      "updateModel": "a new version is discovered from the GitHub release (digest compared), downloaded and expanded through the same nested step; verifyPEVersion must read a FileVersion equal to the discovered version and the required paths must exist. An upstream change of the inner archive name would be blocked ('Declared nested payload disappeared')"
+    }
+  ],
+  "rejectedAlternatives": [
+    "recordly: a single nested download (the lody / lobehub model). Rejected because electron-builder keeps resources/assets/wallpapers/wispysky.mp4 outside app-64.7z; apply --dry-run failed with 'Required application entry missing' and publishing it would have shipped a program whose wispysky wallpaper cannot load",
+    "recordly: overlay: true on the second download (the literal wps-office shape). Not used: the mp4 shares no path with the 7z tree, so the overwrite permission would be misleading. The client 0.4.39 installed the overlay-less pair without complaint",
+    "recordly: reading latest.yml (electron-builder feed, regex provider like lody). Not chosen: the GitHub release already carries the asset digest, and the feed's sha512 is only cross-checked here. Same for SHA256SUMS.txt: github-release does not read it, but its value equals the asset digest",
+    "recordly: Recordly-x64.zip (192129288 bytes). Not inspected: it is the macOS build (the Windows portable-like artifact does not exist in this release); the Windows channel is the NSIS installer only",
+    "recordly: trust publisher because SHA256SUMS.txt exists. Rejected for consistency with lody / lobehub / cockpit-tools: the binaries are NotSigned, and the project reserves publisher trust for signatures or rule-read strong digests; the GitHub asset digest is compared regardless",
+    "openscreen: the Microsoft Store build recommended by the vendor. Not a GitHub asset and not an installable archive for this source; the x64 NSIS setup is the vendor's direct-download channel",
+    "openscreen: exposing an `os` or `openscreen-cli` command. Upstream ships no Windows CLI; the GUI executable is exposed under the package name only",
+    "pinOrigin: not applicable, github-release reads api.github.com and downloads from github.com directly"
+  ],
+  "checks": {
+    "sourceCheck": "84 packages / 178 versions / 84 automatic / 0 manual",
+    "categoryCounts": "runtime 7, ai 11, dev 24, editors 3, desktop 27, games 10, system 2",
+    "updateCheck": "node scripts/update.mjs --check --packages recordly,openscreen -> both current (github-release discovery compared the asset digests; the first run with an assetRegex that expected a version in the asset name was blocked with 'Missing or ambiguous Windows release asset' and the regex was corrected to ^Recordly-windows-x64\\.exe$)",
+    "applyRuns": "openscreen: probe -> hand-completed draft -> apply --dry-run (149 files, 775560244 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false) -> apply --yes (one transient download interruption was retried). recordly: probe -> apply --dry-run refused the single-download draft (missing wispysky.mp4, as intended) -> the package document was generated by a one-off script that builds the combined-downloads manifest, runs the same checkLayout (225 files, 771056637 knownExpandedBytes, 1 unknownSizeFiles, reviewSensitive false) and writes the template through appendManifest (catalog round-trip identical)",
+    "tests": "225 total, 224 pass, 1 pre-existing failure: tests/tortoise-recipe.test.mjs invokes a real .ps1 and is blocked by this host's Restricted execution policy; identical before and after the change. The six new cases in tests/software-additions.test.mjs assert the static manifests (openscreen: nsis + nested 7z only; recordly: two downloads over one URL with no overlay, the explicit one-entry map and the required mp4; both: bin, desktop, no implicit install hooks, github-release/https rule without a signature gate) and drive discover with synthetic releases listing the arm64 / Linux / macOS artifacts, feeds and blockmaps: only the x64 asset is selected with its digest and size, nextManifest swaps URL and digest (both downloads for recordly), and missing/duplicated x64 assets, a foreign download URL and a pre-release tag are refused"
+  },
+  "notVerified": [
+    "GUI launch of Recordly or OpenScreen; neither Recordly.exe nor Openscreen.exe was executed",
+    "Recording, editing, export, Recordly's whisper transcription / NVIDIA CUDA compositor / uiohook global hooks, OpenScreen's native Windows Graphics Capture path, AI agent demo skill and self-segmentation models",
+    "In-application update: expected to download the next installer through electron-updater; piko update replaces the managed tree instead and was not compared",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised. Start Menu launchers are created automatically by install/use and are not isolated by PIKO_HOME; see isolatedInstall.startMenuLeak",
+    "Client update to a future upstream version, uninstall after real use, upgrade and retention-window pruning",
+    "Migration from an existing Recordly / OpenScreen installation; the Electron userData directories are simply shared",
+    "The arm64 setup, macOS dmg/zip, Linux AppImage/deb/pacman/rpm distributions and the Microsoft Store build of OpenScreen",
+    "Running the vendor installer or uninstaller"
+  ]
+}

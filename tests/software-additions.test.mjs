@@ -1041,3 +1041,318 @@ test("cockpit-tools unpacks only the flat application entries of the Tauri NSIS 
     );
   });
 }
+
+test("openscreen unpacks the electron-builder NSIS installer as the nested 7z payload only", () => {
+  const m = manifest("openscreen"),
+    p = platform("openscreen");
+  validateManifest(m, "openscreen", m.version);
+  // OpenScreen ships as an electron-builder NSIS installer whose only payload
+  // is app-64.7z. The package expands that archive and nothing else: the
+  // vendor installer, its uninstaller, the NSIS plug-ins and elevate.exe never
+  // run.
+  assert.equal(p.format, "nsis");
+  assert.deepEqual(p.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(p.files, undefined);
+  assert.equal(p.stripPrefix, undefined);
+  assert.equal(p.downloads, undefined);
+  assert.deepEqual(p.bin, { openscreen: "Openscreen.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "OpenScreen", path: "Openscreen.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["openscreen"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "getopenscreen/openscreen");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$");
+  // Openscreen.Setup.<v>-x64.exe only: the arm64 setup, the Linux AppImage /
+  // deb / pacman / rpm, the macOS dmg / zip, the electron-builder latest*.yml
+  // feeds and the blockmaps do not match.
+  assert.equal(
+    r.assetRegex,
+    "^Openscreen\\.Setup\\.[0-9]+(?:\\.[0-9]+)+-x64\\.exe$",
+  );
+  // The binaries are NotSigned, so there is no signature gate: the rule
+  // delegates to the GitHub release (asset digest compared) and the extracted
+  // Openscreen.exe must report the discovered version in its PE resource.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  for (const file of [
+    "Openscreen.exe",
+    "resources/app.asar",
+    "resources/app-update.yml",
+    "resources/electron/native/bin/win32-x64/wgc-capture.exe",
+    "resources/electron/native/bin/win32-x64/ffmpeg-shared.exe",
+  ])
+    assert.ok(r.required.includes(file), file);
+});
+
+{
+  const rule = rules["openscreen"];
+  const version = "2.4.1",
+    checksum = "0dd637c78b9d29bfe124ef9bad9adb9f87bf44bc2a65ddac2fc3df3b33c73562";
+  const asset = `Openscreen.Setup.${version}-x64.exe`;
+  const url = `https://github.com/getopenscreen/openscreen/releases/download/v${version}/${asset}`;
+  const setup = {
+    name: asset,
+    browser_download_url: url,
+    digest: "sha256:" + checksum,
+    size: 179442222,
+  };
+  // The real release also carries the arm64 setup, Linux AppImage / deb /
+  // pacman / rpm, macOS dmg / zip, electron-builder feeds and blockmaps; only
+  // the x64 setup matches.
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: `Openscreen.Setup.${version}-arm64.exe` },
+      { name: `Openscreen-Linux-${version}.AppImage` },
+      { name: `Openscreen-Linux-${version}.deb` },
+      { name: `Openscreen-Linux-${version}.pacman` },
+      { name: `Openscreen-Linux-${version}.rpm` },
+      { name: `Openscreen-macOS-Apple-Silicon-${version}.dmg` },
+      { name: `Openscreen-Mac-x64-${version}.zip` },
+      { name: "latest.yml" },
+      { name: asset + ".blockmap" },
+      setup,
+    ],
+  };
+  test("openscreen discovers only the x64 setup and preserves recipe semantics", async () => {
+    const candidate = await discover(rule, manifest("openscreen"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    assert.equal(candidate.assetBytes, 179442222);
+    const next = nextManifest(manifest("openscreen"), candidate, rule);
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...manifest("openscreen").platforms["windows-x64"],
+        url: candidate.url,
+        sha256: candidate.sha256,
+      },
+    });
+    validateManifest(next, "openscreen", version);
+  });
+  test("openscreen refuses missing or ambiguous x64 setups, foreign URLs and pre-release tags", async () => {
+    for (const assets of [
+      release.assets.filter((a) => a !== setup),
+      [...release.assets, setup],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("openscreen"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("openscreen"), {
+          json: async () => ({
+            ...release,
+            assets: release.assets.map((a) =>
+              a === setup
+                ? { ...a, browser_download_url: a.browser_download_url.replace("getopenscreen/openscreen", "someone/else") }
+                : a,
+            ),
+          }),
+        }),
+      /Release asset escaped its official repository/,
+    );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("openscreen"), {
+          json: async () => [{ ...release, tag_name: "v" + version + "-rc.1" }],
+        }),
+      /No upstream release satisfies the requested version\/channel/,
+    );
+  });
+}
+
+test("recordly expands app-64.7z and selects the wallpaper mp4 electron-builder kept outside it", () => {
+  const m = manifest("recordly");
+  validateManifest(m, "recordly", m.version);
+  const p = m.platforms["windows-x64"];
+  // Recordly's electron-builder NSIS installer has two payload layers: the
+  // inner $PLUGINSDIR/app-64.7z (the application) and one top-level NSIS entry,
+  // resources/assets/wallpapers/wispysky.mp4, that app.asar references in its
+  // wallpaper list. A nested-only recipe installs an incomplete program, so
+  // the recipe is two downloads over the same installer: download 1 expands
+  // the 7z, download 2 selects only the mp4 through an explicit map. The two
+  // trees do not overlap, so no overlay permission is requested. The vendor
+  // installer, its uninstaller and the NSIS plug-ins never run.
+  assert.equal(p.url, undefined);
+  assert.equal(p.nested, undefined);
+  assert.equal(p.downloads.length, 2);
+  const [first, second] = p.downloads;
+  assert.equal(first.format, "nsis");
+  assert.deepEqual(first.nested, [
+    { path: "$PLUGINSDIR/app-64.7z", format: "7z" },
+  ]);
+  assert.equal(first.files, undefined);
+  assert.equal(first.overlay, undefined);
+  assert.equal(second.format, "nsis");
+  assert.equal(second.nested, undefined);
+  assert.deepEqual(second.files, {
+    "resources/assets/wallpapers/wispysky.mp4":
+      "resources/assets/wallpapers/wispysky.mp4",
+  });
+  // No overwrite: the second download only adds a path the first does not
+  // carry, so it must not ask for the overlay permission wps-office needs.
+  assert.equal(second.overlay, undefined);
+  assert.equal(first.url, second.url);
+  assert.equal(first.sha256, second.sha256);
+  assert.equal(first.maxBytes, second.maxBytes);
+  assert.equal(new URL(first.url).search, "");
+  assert.equal(p.stripPrefix, undefined);
+  assert.deepEqual(p.bin, { recordly: "Recordly.exe" });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "Recordly", path: "Recordly.exe" }],
+  });
+  for (const key of [
+    "bootstrap",
+    "admin",
+    "shell",
+    "persist",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  const r = rules["recordly"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "webadderallorg/Recordly");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$");
+  // The Windows asset name carries no version (Recordly-windows-x64.exe);
+  // the version comes from the tag. The arm64 / x64 dmg and zip, the Linux
+  // AppImage, the electron-builder feeds, the blockmaps and SHA256SUMS.txt do
+  // not match.
+  assert.equal(r.assetRegex, "^Recordly-windows-x64\\.exe$");
+  // The binaries are NotSigned, so there is no signature gate: the rule
+  // delegates to the GitHub release (asset digest compared) and the extracted
+  // Recordly.exe must report the discovered version in its PE resource.
+  assert.equal(r.signature, undefined);
+  assert.equal(r.verifyPEVersion, true);
+  assert.equal(r.trust, "https");
+  for (const file of [
+    "Recordly.exe",
+    "resources/app.asar",
+    "resources/app-update.yml",
+    "resources/app.asar.unpacked/electron/native/bin/win32-x64/wgc-capture.exe",
+    "resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe",
+    // The required list pins the second download: dropping it or losing the
+    // entry blocks the update instead of publishing a tree without the
+    // wallpaper.
+    "resources/assets/wallpapers/wispysky.mp4",
+  ])
+    assert.ok(r.required.includes(file), file);
+});
+
+{
+  const rule = rules["recordly"];
+  const version = "1.4.1",
+    checksum = "08f20bafb0d6cf82399b6e4d8d12f58cbf1821a1d93abdd1e944bb9727b66b20";
+  const asset = "Recordly-windows-x64.exe";
+  const url = `https://github.com/webadderallorg/Recordly/releases/download/v${version}/${asset}`;
+  const setup = {
+    name: asset,
+    browser_download_url: url,
+    digest: "sha256:" + checksum,
+    size: 185307721,
+  };
+  // The real release also carries the arm64 / x64 dmg and zip, a Linux
+  // AppImage, electron-builder feeds, blockmaps and SHA256SUMS.txt; only the
+  // x64 installer matches. v2.0.0-beta.* pre-releases live on the same
+  // repository and are excluded by the stable channel and the tag regex.
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: "latest.yml" },
+      { name: "latest-mac.yml" },
+      { name: "latest-linux.yml" },
+      { name: "Recordly-arm64.dmg" },
+      { name: "Recordly-x64.dmg" },
+      { name: "Recordly-x64.zip" },
+      { name: "Recordly-linux-x64.AppImage" },
+      { name: "SHA256SUMS.txt" },
+      { name: asset + ".blockmap" },
+      setup,
+    ],
+  };
+  test("recordly discovers the version-less x64 installer by tag and moves both downloads together", async () => {
+    const candidate = await discover(rule, manifest("recordly"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    assert.equal(candidate.assetBytes, 185307721);
+    const next = nextManifest(manifest("recordly"), candidate, rule);
+    const current = manifest("recordly").platforms["windows-x64"];
+    // Both downloads follow the same artifact: URL and digest move together
+    // and the nested step and the explicit map stay byte-identical.
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...current,
+        downloads: [
+          { ...current.downloads[0], url, sha256: checksum },
+          { ...current.downloads[1], url, sha256: checksum },
+        ],
+      },
+    });
+    validateManifest(next, "recordly", version);
+  });
+  test("recordly refuses missing or ambiguous x64 installers, foreign URLs and pre-release tags", async () => {
+    for (const assets of [
+      release.assets.filter((a) => a !== setup),
+      [...release.assets, setup],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("recordly"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("recordly"), {
+          json: async () => ({
+            ...release,
+            assets: release.assets.map((a) =>
+              a === setup
+                ? { ...a, browser_download_url: a.browser_download_url.replace("webadderallorg/Recordly", "someone/else") }
+                : a,
+            ),
+          }),
+        }),
+      /Release asset escaped its official repository/,
+    );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("recordly"), {
+          json: async () => [{ ...release, tag_name: "v2.0.0-beta.3" }],
+        }),
+      /No upstream release satisfies the requested version\/channel/,
+    );
+  });
+}

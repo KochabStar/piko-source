@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "name": "recordly",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "webadderallorg/Recordly",
+    "versionRegex": "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+    "assetRegex": "^Recordly-windows-x64\\.exe$",
+    "verifyPEVersion": true,
+    "required": [
+      "Recordly.exe",
+      "resources/app.asar",
+      "resources/app-update.yml",
+      "resources/app.asar.unpacked/electron/native/bin/win32-x64/wgc-capture.exe",
+      "resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe",
+      "resources/assets/wallpapers/wispysky.mp4"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "rbb6573a69aadafc3": {
+      "schemaVersion": 1,
+      "name": "recordly",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "downloads": [
+            {
+              "url": "https://github.com/webadderallorg/Recordly/releases/download/v{version}/Recordly-windows-x64.exe",
+              "sha256": "{sha256}",
+              "maxBytes": "{maxBytes}",
+              "format": "nsis",
+              "nested": [
+                {
+                  "path": "$PLUGINSDIR/app-64.7z",
+                  "format": "7z"
+                }
+              ]
+            },
+            {
+              "url": "https://github.com/webadderallorg/Recordly/releases/download/v{version}/Recordly-windows-x64.exe",
+              "sha256": "{sha2562}",
+              "maxBytes": "{maxBytes2}",
+              "format": "nsis",
+              "files": {
+                "resources/assets/wallpapers/wispysky.mp4": "resources/assets/wallpapers/wispysky.mp4"
+              }
+            }
+          ],
+          "bin": {
+            "recordly": "Recordly.exe"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Recordly",
+                "path": "Recordly.exe"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "versions": {
+    "1.4.0": {
+      "recipe": "rbb6573a69aadafc3",
+      "maxBytes": 193986560,
+      "sha256": "08f20bafb0d6cf82399b6e4d8d12f58cbf1821a1d93abdd1e944bb9727b66b20",
+      "maxBytes2": 193986560,
+      "sha2562": "08f20bafb0d6cf82399b6e4d8d12f58cbf1821a1d93abdd1e944bb9727b66b20"
+    }
+  }
+}
