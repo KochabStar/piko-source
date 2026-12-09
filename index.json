@@ -697,6 +697,13 @@
         "0.1.13": "packages/ai/t3-code/package.json"
       },
       "category": "ai"
+    },
+    "llama": {
+      "latest": "b13056",
+      "versions": {
+        "b13056": "packages/ai/llama/package.json"
+      },
+      "category": "ai"
     }
   }
 }

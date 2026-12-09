@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "name": "llama",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "ggml-org/llama.cpp",
+    "versionRegex": "^(?<version>b[0-9]+)$",
+    "assetRegex": "^llama-b[0-9]+-bin-win-vulkan-x64\\.zip$",
+    "trust": "publisher",
+    "required": [
+      "llama.exe",
+      "llama-cli.exe",
+      "llama-server.exe",
+      "ggml-vulkan.dll",
+      "mtmd.dll"
+    ]
+  },
+  "recipes": {
+    "r67e5ec0b1218962d": {
+      "schemaVersion": 1,
+      "name": "llama",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/{version}/llama-{version}-bin-win-vulkan-x64.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "bin": {
+            "llama": "llama.exe",
+            "llama-cli": "llama-cli.exe",
+            "llama-server": "llama-server.exe",
+            "llama-mtmd-cli": "llama-mtmd-cli.exe",
+            "llama-bench": "llama-bench.exe",
+            "llama-quantize": "llama-quantize.exe"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "b13056": {
+      "recipe": "r67e5ec0b1218962d",
+      "maxBytes": 47185920,
+      "sha256": "c969971b327c8d7b64f28a7d685fda22a94edaeb67e2710d5ff70937adcb20c5"
+    }
+  }
+}

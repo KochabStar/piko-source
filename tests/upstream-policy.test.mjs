@@ -49,3 +49,33 @@ test("DingTalk uses the community build only as a version hint and keeps the dom
   );
   assert.equal(candidate.url.includes("mydown.com"), false);
 });
+
+test("llama selects the latest numbered Windows Vulkan build without enumerating old releases", async () => {
+  const repo = "ggml-org/llama.cpp";
+  const digest = "a".repeat(64);
+  const releases = Array.from({ length: 100 }, (_, i) => {
+    const tag = `b${13060 - i}`;
+    const name = `llama-${tag}-bin-win-vulkan-x64.zip`;
+    return {
+      tag_name: tag,
+      draft: false,
+      prerelease: true,
+      assets: [{
+        name,
+        size: 38717198,
+        digest: `sha256:${digest}`,
+        browser_download_url: `https://github.com/${repo}/releases/download/${tag}/${name}`,
+      }],
+    };
+  });
+  const candidate = await discover(rules.packages.llama, {}, {
+    json: async (url) => {
+      assert.equal(url, `https://api.github.com/repos/${repo}/releases?per_page=100&page=1`);
+      return releases;
+    },
+  });
+
+  assert.equal(candidate.version, "b13060");
+  assert.equal(candidate.sha256, digest);
+  assert.match(candidate.url, /b13060-bin-win-vulkan-x64\.zip$/);
+});

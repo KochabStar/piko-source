@@ -365,7 +365,15 @@ function steamKV(text) {
   return body(0);
 }
 async function discover(input, current, network, request) {
-  const rule = validateUpstreamRule(input), accepts = selection(request);
+  const rule = validateUpstreamRule(input);
+  // New llama.cpp build numbers increase with publication. Its Windows ZIPs
+  // are attached to numbered prereleases, while the stable tags are source-only.
+  const latestLlamaBuild =
+    request === undefined &&
+    rule.provider === "github-release" &&
+    rule.repo === "ggml-org/llama.cpp" &&
+    rule.versionRegex === "^(?<version>b[0-9]+)$";
+  const accepts = selection(latestLlamaBuild ? "prerelease" : request);
   requireThat(rule.provider !== "manual", "Manual upstream policy: " + rule.reason);
   // pinOrigin keeps every metadata fetch that starts on the declared URL's
   // origin there, so a CDN cannot geo-route the feed to a regional edition
@@ -420,7 +428,7 @@ async function discover(input, current, network, request) {
     const releases = [];
     const requestedVersion = typeof request === "string" ? request : request?.version;
     const requestedChannel = typeof request === "object" ? request.channel : undefined;
-    if ((!requestedVersion || ["latest", "stable"].includes(requestedVersion)) && (!requestedChannel || ["latest", "stable"].includes(requestedChannel))) {
+    if (!latestLlamaBuild && (!requestedVersion || ["latest", "stable"].includes(requestedVersion)) && (!requestedChannel || ["latest", "stable"].includes(requestedChannel))) {
       try {
         const latest = await net.json(api + rule.repo + "/releases/latest");
         if (object(latest) && !latest.draft && !latest.prerelease && typeof latest.tag_name === "string" && new RegExp(rule.versionRegex).test(latest.tag_name))
@@ -431,7 +439,7 @@ async function discover(input, current, network, request) {
       for (let page = 1;page <= 10; page++) {
         const batch = list(await net.json(api + rule.repo + "/releases?per_page=100&page=" + page), "GitHub releases");
         releases.push(...batch);
-        if (batch.length < 100)
+        if (latestLlamaBuild || batch.length < 100)
           break;
         requireThat(page < 10, "GitHub release enumeration exceeded quota");
       }
