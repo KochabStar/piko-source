@@ -5,8 +5,8 @@
     "provider": "github-release",
     "repo": "XiaoYouChR/Ghost-Downloader-3",
     "versionRegex": "^v(?<version>[0-9]+(?:\\.[0-9]+)+)$",
-    "assetRegex": "^Ghost-Downloader-v[0-9]+(?:\\.[0-9]+)+-Windows-x86_64-Setup\\.exe$",
-    "signature": true,
+    "assetRegex": "^Ghost-Downloader-v[0-9]+(?:\\.[0-9]+)+-Windows-x86_64\\.zip$",
+    "signature": "Ghost-Downloader-3.exe",
     "trust": "publisher"
   },
   "recipes": {
@@ -244,6 +244,31 @@
           "maxBytes": "{maxBytes}"
         }
       }
+    },
+    "rb27211bc3c04cc8f": {
+      "schemaVersion": 1,
+      "name": "ghost-downloader",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/XiaoYouChR/Ghost-Downloader-3/releases/download/v{version}/Ghost-Downloader-v{version}-Windows-x86_64.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "bin": {
+            "ghost-downloader": "Ghost-Downloader-3.exe",
+            "ghd": "bin/ghd.exe"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Ghost Downloader",
+                "path": "Ghost-Downloader-3.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
     }
   },
   "versions": {
@@ -251,6 +276,11 @@
       "recipe": "r865c4eeb84e03604",
       "maxBytes": 54525952,
       "sha256": "0563d0e814fc9fed64ce700561be75d0d6769c4d2ade3f19e393aa779971fdfb"
+    },
+    "4.6.6": {
+      "recipe": "rb27211bc3c04cc8f",
+      "maxBytes": 48234496,
+      "sha256": "20e0793e19f972055b272183c895fd2cd034aea8583d8c147b49ed0086f7b568"
     }
   }
 }

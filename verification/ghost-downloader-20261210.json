@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-10T04:40:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "ghost-downloader",
+      "version": "4.6.6",
+      "retainedVersions": ["4.5.11", "4.6.6"],
+      "source": "https://github.com/XiaoYouChR/Ghost-Downloader-3/releases/download/v4.6.6/Ghost-Downloader-v4.6.6-Windows-x86_64.zip",
+      "discovery": "github-release on XiaoYouChR/Ghost-Downloader-3; tag ^v(?<version>[0-9]+(?:\\.[0-9]+)+)$ unchanged; assetRegex changed to ^Ghost-Downloader-v[0-9]+(?:\\.[0-9]+)+-Windows-x86_64\\.zip$ (the arm64 zip, both Inno setups, the Linux AppImage and tar.xz, the macOS dmg and the hdiff patches do not match)",
+      "sha256": "20e0793e19f972055b272183c895fd2cd034aea8583d8c147b49ed0086f7b568",
+      "archiveBytes": 39760020,
+      "publisherCheck": "GitHub release asset digest equals the local SHA-256 of the ZIP; trust stays publisher. The ZIP itself carries no Authenticode signature, so the rule's signature field changed from true to the path of the signed main program extracted from it (the blender and steam model)",
+      "whyNotAutomatic": "7 stable releases between 2026-11-25 (v4.6) and 2026-12-08 (v4.6.6). 4.6.6 changed the {app} tree of the explicit 208-entry Inno map: node scripts/update.mjs --check --packages ghost-downloader reported blocked 'Explicit mapping entry disappeared', and piko 0.4.39 stopped an unversioned 'piko install main/ghost-downloader' against the published catalog with 'piko: Explicit Inno mapping entry is missing' (it discovers upstream, finds 4.6.6 and applies the latest registered recipe; it does not fall back to the registered 4.5.11). Repairing the map again would only last until the next upstream file change",
+      "requiresClient": ">= 0.4.40: the client decodes ZIP method 14 through its verified 7-Zip helper. The released 0.4.39 fails on this recipe with 'piko: unsupported compression method: 14' (reproduced in the isolated root); it can still install @4.5.11, whose Inno recipe is unchanged",
+      "format": "zip",
+      "compression": "7z a -tzip -m0=LZMA: 248 entries = 210 files + 38 directories; 209 LZMA (method 14) entries, 39 Store entries (38 directories and one stored file)",
+      "stripPrefix": "none; the ZIP root is the application; no explicit files map",
+      "authenticode": {
+        "Ghost-Downloader-3.exe": "Valid, CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US, notAfter 2027-09-08, thumbprint 6403004F39D182F14D08FE6E0E5898E7690F0B14, FileVersion 4.6.6.0",
+        "bin/ghd.exe": "Valid, same signer",
+        "updater.exe": "Valid, same signer",
+        "hpatchz.exe": "Valid, same signer",
+        "app/platform/_sysio.pyd": "Valid, same signer (new in 4.6.6)",
+        "note": "read from a plain 7-Zip extraction of the official ZIP; nothing was executed"
+      },
+      "layout": {
+        "files": 210,
+        "knownExpandedBytes": 137922853,
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "equalsInnoTree": "210/210 files byte-identical to the {app} tree of the same version's Inno setup (innounp -x extraction), so the two official channels agree"
+      },
+      "recipe": {
+        "id": "rb27211bc3c04cc8f",
+        "inherited": "bin and desktop.shortcuts are the reviewed 4.5.11 declarations; only format (inno -> zip), url, sha256 and maxBytes differ and the files map is gone",
+        "versionRow": { "recipe": "rb27211bc3c04cc8f", "maxBytes": 48234496, "sha256": "20e0793e19f972055b272183c895fd2cd034aea8583d8c147b49ed0086f7b568" },
+        "maxBytes": "tight value for the new container: ceil(39760020 / MiB) * MiB + 8 MiB = 46 MiB; the client's upstream preparation inherits it",
+        "upstreamRule": "assetRegex -> x86_64 portable ZIP; signature -> Ghost-Downloader-3.exe; provider, repo, versionRegex and trust unchanged",
+        "retained": "4.5.11 keeps its Inno recipe r865c4eeb84e03604, its 208-entry map and its version row; node scripts/check.mjs --base f809872e6c83df95d713c8994a87f5b491be06e1 confirms the published manifest expands unchanged"
+      },
+      "innoMapDifference": {
+        "purpose": "reviewed to prove the Inno and ZIP channels agree and to document why the map went stale; the repaired Inno recipe was not published",
+        "setup": "Ghost-Downloader-v4.6.6-Windows-x86_64-Setup.exe, 38434584 bytes, sha256 2233c778887acd47fdaeaa39e4fdc613a9030579e59e8b0186c7d72f35fb9aa3 (GitHub digest), Inno Setup 6.7.0 (Unicode), 212 listed entries: 211 under {app} plus install_script.iss",
+        "removed": ["PySide6/QtSvgWidgets.pyd", "qt6svgwidgets.dll"],
+        "added": [
+          "app/platform/_sysio.pyd",
+          "features/m3u8_pack/manifest.py",
+          "features/m3u8_pack/proxy.py",
+          "qfluentwidgets/_rc/resource.rcc"
+        ],
+        "duplicates": "Ghost-Downloader-3,1.exe and ,2.exe are still listed twice, 31018328 bytes each, sha256 5727b70c14e4c9e099dc72bb1425d4d4ab74f8894f6da4a38f9a196cae66ba83, equal to Ghost-Downloader-3.exe in the ZIP"
+      },
+      "revisionProcedure": {
+        "whyNotUpdateDotMjs": "update.mjs reuses the latest recipe verbatim and refuses the changed {app} tree; add.mjs apply only writes brand-new package documents",
+        "how": "a one-off script (kept out of the commit under the gitignored .tmp/) mirrored add.mjs apply for the new recipe and update.mjs for publishing: discover with the reviewed rule, digest-checked download, nextManifest from 4.5.11 with only format/url/sha256/maxBytes and the map changed, validateManifest, checkLayout (7-Zip listing, quotas, required entries, Authenticode of the extracted Ghost-Downloader-3.exe), then appendManifest + pruneDocument and the index rewrite with the same change-during-verification guards and rollback",
+        "initialAttempt": "the first revision of this date appended 4.6.6 with a repaired 210-entry Inno map (isolated install verified with piko 0.4.39, 210/210 files identical, update.mjs current, 232 source tests). It was replaced before commit by this ZIP recipe on request, so the map cannot go stale again"
+      }
+    }
+  ],
+  "clientChange": {
+    "repository": "../piko (uncommitted working-tree change on top of 0.4.39)",
+    "what": "ZIP entries whose compression method yauzl cannot decode (anything but Stored and Deflate; 7z a -tzip -m0=LZMA writes method 14) are extracted by the verified 7-Zip helper. yauzl still opens and validates the central directory entry by entry; the helper only receives the names of the already-validated entries, in archive order, through bounded -so batches divided by the validated lengths (the same helperFiles path as 7z, tar, NSIS and cabinet extraction)",
+    "lazyHelper": "the helper is prepared only when the downloaded ZIP needs it: ops/install.ts and upstream-payload.ts call zipNeedsSevenZip on the written archive and ensureSevenZip only then. Stored/Deflate ZIPs keep the previous behaviour and never create apps/piko/helpers/7zip; offline installs fail with the usual 'Offline artifact cache miss' when the helper is not cached",
+    "withoutHelper": "'Unsupported ZIP compression method 14; the verified 7-Zip helper is required' after the directory walk, before any file content is decoded",
+    "files": [
+      "src/artifacts.ts (readZip, zipNeedsSevenZip, helperBatches shared with extractSevenZip, extractZip's external entries)",
+      "src/ops/install.ts (on-demand ensureSevenZip for ZIP downloads)",
+      "src/upstream-payload.ts (on-demand ensureSevenZip in upstream preparation)",
+      "tests/distributions.test.ts (real LZMA ZIP built with the 7za fixture: probe, clear failure without helper, byte-identical stripPrefix/into extraction, compiled installation preparing the helper on demand, plain ZIP never preparing it)",
+      "tests/upstream-payload.test.ts (upstream preparation prepares the helper on demand, plain ZIP does not, offline rejects a helper cache miss without a request)"
+    ],
+    "checks": "bun run typecheck, prettier format:check, bun run build and the touched test files pass; the full suite runs 483 tests with 479 passing. The 3 failures are identical on the untouched 0.4.39 baseline of this machine: 'compiled CLI auto-prepares Inno helper ...', 'CLI service status preserves missing declarations ...' and 'QQ layout requires one complete native application resource tree', all 5 s timeouts under the full parallel run",
+    "release": "not released; the version bump to 0.4.40, the release commit and publication are the maintainer's call"
+  },
+  "isolatedInstall": {
+    "client": "dist/piko.exe built from the changed working tree (reports 0.4.39), run with PIKO_HOME pointing at temporary roots and the main root's shims removed from PATH",
+    "source": "loopback HTTP copy of this working tree (index.json and packages/ only)",
+    "a_registeredRecipe": "piko install iso/ghost-downloader -> 'Installed iso/ghost-downloader@4.6.6', VERIFIED yes, 34 s; use -> 'Default and current updated'; which ghost-downloader / ghd -> apps\\ghost-downloader\\4.6.6\\Ghost-Downloader-3.exe / bin\\ghd.exe; the installed tree is 210/210 files byte-identical to the official ZIP (only extra file: the .piko-install.json receipt); apps/piko/helpers/7zip/26.05 appeared during extraction",
+    "b_upstreamPreparation": "prepareUpstreamManifest on the real 4.6.6 ZIP with the real rule (trust publisher, signature Ghost-Downloader-3.exe): GitHub digest compared, 7za prepared on demand, LZMA entries extracted, Authenticode of the extracted main program Valid, required payloads present; 22 s; returned the same recipe fields as the registered manifest (format zip, no files map, same url and sha256, same bin and desktop) and prepared only the 7zip helper",
+    "b_note": "a catalog that is still at 4.5.11 cannot use the new rule early: discovery applies the latest registered recipe (Inno) to the new asset, so the rule and the latest recipe must agree on the container format, which is why 4.6.6 is registered with the ZIP recipe",
+    "c_releasedClient": "the released 0.4.39 against the same source: 'piko: unsupported compression method: 14', nothing installed",
+    "d_lazyHelper": "the changed client installed the ordinary ZIP package iso/ripgrep@16.0.0 in a fresh root; apps/piko/helpers does not exist afterwards",
+    "cleanup": "piko uninstall in the isolated roots removed the receipt-owned Piko Apps\\Ghost Downloader.lnk; no shortcut remained, the temporary roots were deleted and both loopback servers were stopped"
+  },
+  "clientFinding": {
+    "symptom": "in a secondary PIKO_HOME 'piko info' failed with: GitHub metadata query through gh failed; check gh auth status --hostname github.com. No anonymous fallback was attempted",
+    "cause": "src/github-metadata.ts githubCli() skips a PATH entry only when its SHA-256 equals the current build's nativeShimSha256, while src/shims.ts compatibleLaunchers also accepts two earlier protocol-1 launchers (this machine's shims\\*.exe hash to 3d6d5bb9...). The main root's shims\\gh.exe was therefore treated as an external gh, and the shim, running under the isolated PIKO_HOME, found no gh there",
+    "impact": "only a secondary PIKO_HOME without a managed gh and with the main root's shims on PATH; the everyday root is unaffected",
+    "status": "reported, not changed; the isolated verification worked around it by removing the main shims directory from PATH"
+  },
+  "environmentNote": "this machine runs a Tipray (LeaderTerm) transparent-encryption agent: files of controlled types that git overwrites in a working tree (stash, checkout, restore) are stored encrypted and only approved processes read them as text; bun.exe is not approved, so after such a git operation Bun sees ciphertext. The five edited client files were rewritten as plain text before building and testing",
+  "checks": {
+    "sourceCheck": "node scripts/check.mjs -> 86 packages / 181 versions / 86 automatic; --base f809872e6c83df95d713c8994a87f5b491be06e1 -> same counts, the published 4.5.11 manifest expands unchanged",
+    "updateCheck": "node scripts/update.mjs --check --packages ghost-downloader -> current (before the revision: blocked 'Explicit mapping entry disappeared' for 4.6.6)",
+    "tests": "node --test tests/*.test.mjs -> 232 total, 232 pass, 0 fail, including the 3 rewritten ghost-downloader cases in tests/software-additions.test.mjs",
+    "beforeChange": "node scripts/check.mjs 86 packages / 180 versions; node --test tests/*.test.mjs 229 total, 229 pass"
+  },
+  "notVerified": [
+    "GUI launch of Ghost Downloader, any real download (HTTP, BitTorrent, magnet, ed2k, m3u8) and the new m3u8 pack modules",
+    "ghd CLI behaviour through a piko shim: any ghd invocation starts Ghost-Downloader-3.exe in the background and writes %LOCALAPPDATA%\\GhostDownloader, so it was not run",
+    "In-application self-update (updater.exe / hpatchz.exe): shipped unmodified and never executed; an in-app update rewrites the managed tree and is detected as divergence",
+    "Desktop shortcuts: integrate --desktop preview and confirmation were not exercised",
+    "Uninstall of an everyday (non-isolated) installation, upgrade from 4.5.11 to 4.6.6 on an everyday root and retention-window pruning",
+    "Migration of data from an existing non-piko Ghost Downloader installation; the native user-data location is simply shared",
+    "Running the Inno setup itself: the registry keys, URL-protocol associations and PATH entry the upstream installer writes are not created",
+    "Discovery of a real newer upstream version on the ZIP recipe (no release newer than 4.6.6 exists); covered only by the synthetic-release source tests and by calling prepareUpstreamManifest directly on the real 4.6.6 ZIP",
+    "The released client: the ZIP method 14 support exists only in the uncommitted working tree until a 0.4.40 release is built and published"
+  ]
+}

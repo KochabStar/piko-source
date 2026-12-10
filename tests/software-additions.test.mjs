@@ -1519,3 +1519,154 @@ test("t3-code unpacks only the nested 7z of the signed electron-builder NSIS ins
     );
   });
 }
+
+test("ghost-downloader publishes 4.6.6 from the official portable ZIP and leaves the 4.5.11 Inno map untouched", () => {
+  const entry = catalog.index.packages["ghost-downloader"],
+    published = catalog.manifests.get("ghost-downloader@4.5.11"),
+    m = catalog.manifests.get("ghost-downloader@4.6.6"),
+    p = platform("ghost-downloader"),
+    old = published.platforms["windows-x64"];
+  assert.equal(entry.latest, "4.6.6");
+  assert.deepEqual(Object.keys(entry.versions), ["4.5.11", "4.6.6"]);
+  validateManifest(m, "ghost-downloader", "4.6.6");
+  assert.equal(p.format, "zip");
+  assert.equal(
+    p.sha256,
+    "20e0793e19f972055b272183c895fd2cd034aea8583d8c147b49ed0086f7b568",
+  );
+  assert.equal(p.maxBytes, 48234496);
+  // The ZIP root is the application: no prefix, no file map and nothing
+  // inherited from the Inno setup recipe.
+  for (const key of [
+    "stripPrefix",
+    "nested",
+    "downloads",
+    "overlay",
+    "files",
+    "persist",
+    "bootstrap",
+    "admin",
+    "shell",
+    "services",
+    "env",
+    "configFiles",
+    "configTemplates",
+  ])
+    assert.equal(p[key], undefined, key);
+  assert.deepEqual(p.bin, {
+    "ghost-downloader": "Ghost-Downloader-3.exe",
+    ghd: "bin/ghd.exe",
+  });
+  assert.deepEqual(p.desktop, {
+    shortcuts: [{ name: "Ghost Downloader", path: "Ghost-Downloader-3.exe" }],
+  });
+  // 4.5.11 keeps its exact published shape: Inno setup with the 208-entry
+  // map that collapses the duplicated main program.
+  assert.equal(old.format, "inno");
+  assert.equal(
+    old.sha256,
+    "0563d0e814fc9fed64ce700561be75d0d6769c4d2ade3f19e393aa779971fdfb",
+  );
+  assert.equal(old.maxBytes, 54525952);
+  assert.equal(Object.keys(old.files).length, 208);
+  assert.equal(old.files["Ghost-Downloader-3,1.exe"], "Ghost-Downloader-3.exe");
+  const r = rules["ghost-downloader"];
+  assert.equal(r.provider, "github-release");
+  assert.equal(r.repo, "XiaoYouChR/Ghost-Downloader-3");
+  assert.equal(r.versionRegex, "^v(?<version>[0-9]+(?:\\.[0-9]+)+)$");
+  // Only the x86_64 portable ZIP matches: the arm64 zip, both Inno setups,
+  // the Linux and macOS builds and the hdiff patches do not.
+  assert.equal(
+    r.assetRegex,
+    "^Ghost-Downloader-v[0-9]+(?:\\.[0-9]+)+-Windows-x86_64\\.zip$",
+  );
+  // A ZIP carries no Authenticode signature of its own; the rule names the
+  // signed main program extracted from it, as blender and steam do.
+  assert.equal(r.signature, "Ghost-Downloader-3.exe");
+  assert.equal(r.trust, "publisher");
+});
+
+{
+  const rule = rules["ghost-downloader"];
+  const version = "4.7.0",
+    checksum = "b".repeat(64),
+    asset = `Ghost-Downloader-v${version}-Windows-x86_64.zip`,
+    url = `https://github.com/XiaoYouChR/Ghost-Downloader-3/releases/download/v${version}/${asset}`,
+    portable = {
+      name: asset,
+      browser_download_url: url,
+      digest: "sha256:" + checksum,
+      size: 39760020,
+    };
+  const release = {
+    tag_name: "v" + version,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: `Ghost-Downloader-v${version}-Linux-x86_64.AppImage` },
+      { name: `Ghost-Downloader-v${version}-Linux-x86_64.tar.xz` },
+      { name: `Ghost-Downloader-v${version}-macOS-x86_64.dmg` },
+      { name: `Ghost-Downloader-v${version}-Windows-arm64-Setup.exe` },
+      { name: `Ghost-Downloader-v${version}-Windows-arm64.zip` },
+      { name: `Ghost-Downloader-v${version}-Windows-x86_64-Setup.exe` },
+      { name: `patch-Windows-x86_64-4.6.6-to-${version}.hdiff` },
+      { name: "latest.yml" },
+      portable,
+    ],
+  };
+  test("ghost-downloader discovers only the x86_64 portable ZIP and carries the map-free recipe forward", async () => {
+    const candidate = await discover(rule, manifest("ghost-downloader"), {
+      json: async () => release,
+    });
+    assert.equal(candidate.version, version);
+    assert.equal(candidate.url, url);
+    assert.equal(candidate.sha256, checksum);
+    assert.equal(candidate.assetBytes, 39760020);
+    // A new release inherits the reviewed ZIP recipe verbatim; only the
+    // version-bound URL and digest change. Upstream may add, rename or remove
+    // application files again without blocking the update on a stale map.
+    const next = nextManifest(manifest("ghost-downloader"), candidate, rule);
+    assert.deepEqual(next.platforms, {
+      "windows-x64": {
+        ...platform("ghost-downloader"),
+        url: candidate.url,
+        sha256: candidate.sha256,
+      },
+    });
+    assert.equal(next.platforms["windows-x64"].files, undefined);
+    validateManifest(next, "ghost-downloader", version);
+  });
+  test("ghost-downloader refuses missing or ambiguous x86_64 portable ZIPs and foreign URLs", async () => {
+    for (const assets of [
+      release.assets.filter((a) => a !== portable),
+      [...release.assets, portable],
+    ])
+      await assert.rejects(
+        () =>
+          discover(rule, manifest("ghost-downloader"), {
+            json: async () => ({ ...release, assets }),
+          }),
+        /Missing or ambiguous Windows release asset/,
+      );
+    await assert.rejects(
+      () =>
+        discover(rule, manifest("ghost-downloader"), {
+          json: async () => ({
+            ...release,
+            assets: release.assets.map((a) =>
+              a === portable
+                ? {
+                    ...a,
+                    browser_download_url: a.browser_download_url.replace(
+                      "XiaoYouChR/Ghost-Downloader-3",
+                      "someone/else",
+                    ),
+                  }
+                : a,
+            ),
+          }),
+        }),
+      /Release asset escaped its official repository/,
+    );
+  });
+}
