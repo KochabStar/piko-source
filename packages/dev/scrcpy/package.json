@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "name": "scrcpy",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "Genymobile/scrcpy",
+    "versionRegex": "^v(?<version>[0-9]+(?:\\.[0-9]+)+)$",
+    "assetRegex": "^scrcpy-win64-v[0-9]+(?:\\.[0-9]+)+\\.zip$",
+    "trust": "https"
+  },
+  "recipes": {
+    "r74ed26c43a3b029d": {
+      "schemaVersion": 1,
+      "name": "scrcpy",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/Genymobile/scrcpy/releases/download/v{version}/scrcpy-win64-v{version}.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "scrcpy-win64-v{version}",
+          "bin": {
+            "scrcpy": "scrcpy.exe"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "5.1": {
+      "recipe": "r74ed26c43a3b029d",
+      "maxBytes": 2147483648,
+      "sha256": "c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4"
+    }
+  }
+}

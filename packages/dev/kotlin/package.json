@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "name": "kotlin",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "JetBrains/kotlin",
+    "versionRegex": "^v(?<version>[0-9]+(?:\\.[0-9]+)+)$",
+    "assetRegex": "^kotlin-compiler-[0-9]+(?:\\.[0-9]+)+\\.zip$",
+    "trust": "https"
+  },
+  "recipes": {
+    "r943178f729b520b8": {
+      "schemaVersion": 1,
+      "name": "kotlin",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/JetBrains/kotlin/releases/download/v{version}/kotlin-compiler-{version}.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "kotlinc",
+          "bin": {
+            "kotlin": {
+              "path": "piko-kotlin.ps1",
+              "kind": "powershell"
+            },
+            "kotlinc": {
+              "path": "piko-kotlinc.ps1",
+              "kind": "powershell"
+            },
+            "kotlinc-jvm": {
+              "path": "piko-kotlinc-jvm.ps1",
+              "kind": "powershell"
+            }
+          },
+          "configFiles": {
+            "piko-kotlin.ps1": "& (Join-Path $PSScriptRoot 'bin\\kotlin.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-kotlinc.ps1": "& (Join-Path $PSScriptRoot 'bin\\kotlinc.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-kotlinc-jvm.ps1": "& (Join-Path $PSScriptRoot 'bin\\kotlinc-jvm.bat') @args\nexit $LASTEXITCODE\n"
+          },
+          "env": {
+            "KOTLIN_HOME": "{root}"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "2.5.0": {
+      "recipe": "r943178f729b520b8",
+      "maxBytes": 2147483648,
+      "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
+    }
+  }
+}

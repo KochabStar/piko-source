@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "name": "android-studio",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://developer.android.com/studio?hl=en",
+    "versionRegex": "/android/studio/ide-zips/(?<version>[0-9]+(?:\\.[0-9]+)+)/android-studio-(?<code>[a-zA-Z0-9.-]+)-windows\\.zip",
+    "urlTemplate": "https://edgedl.me.gvt1.com/android/studio/ide-zips/{version}/android-studio-{code}-windows.zip",
+    "trust": "https"
+  },
+  "recipes": {
+    "r69861de4722984b9": {
+      "schemaVersion": 1,
+      "name": "android-studio",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://edgedl.me.gvt1.com/android/studio/ide-zips/{version}/android-studio-rabbit3-windows.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "android-studio",
+          "bin": {
+            "android-studio": "bin/studio64.exe"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Android Studio",
+                "path": "bin/studio64.exe"
+              }
+            ]
+          },
+          "maxExpandedBytes": 8589934592,
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "2026.2.3.6": {
+      "recipe": "r69861de4722984b9",
+      "maxBytes": 2147483648,
+      "sha256": "de4bfcd4966ea803d5b1d1b9872c3aba76fe36bdeb2534a30785ec587df25bc4"
+    }
+  }
+}

@@ -705,6 +705,95 @@
         "b13056": "packages/ai/llama/package.json"
       },
       "category": "ai"
+    },
+    "temurin17": {
+      "category": "runtime",
+      "runtime": {
+        "family": "java",
+        "distribution": "temurin17"
+      },
+      "latest": "17.0.21.1+2",
+      "versions": {
+        "17.0.21.1+2": "packages/runtime/temurin17/package.json"
+      }
+    },
+    "temurin21": {
+      "category": "runtime",
+      "runtime": {
+        "family": "java",
+        "distribution": "temurin21"
+      },
+      "latest": "21.0.13.1+2",
+      "versions": {
+        "21.0.13.1+2": "packages/runtime/temurin21/package.json"
+      }
+    },
+    "temurin25": {
+      "category": "runtime",
+      "runtime": {
+        "family": "java",
+        "distribution": "temurin25"
+      },
+      "latest": "25.0.5.1+2",
+      "versions": {
+        "25.0.5.1+2": "packages/runtime/temurin25/package.json"
+      }
+    },
+    "kotlin": {
+      "category": "dev",
+      "latest": "2.5.0",
+      "versions": {
+        "2.5.0": "packages/dev/kotlin/package.json"
+      }
+    },
+    "scrcpy": {
+      "category": "dev",
+      "latest": "5.1",
+      "versions": {
+        "5.1": "packages/dev/scrcpy/package.json"
+      }
+    },
+    "bundletool": {
+      "category": "dev",
+      "latest": "1.18.3",
+      "versions": {
+        "1.18.3": "packages/dev/bundletool/package.json"
+      }
+    },
+    "gradle": {
+      "category": "dev",
+      "latest": "9.9.4",
+      "versions": {
+        "9.9.4": "packages/dev/gradle/package.json"
+      }
+    },
+    "flutter": {
+      "category": "dev",
+      "latest": "3.50.3",
+      "versions": {
+        "3.50.3": "packages/dev/flutter/package.json"
+      }
+    },
+    "android-studio": {
+      "category": "editors",
+      "latest": "2026.2.3.6",
+      "versions": {
+        "2026.2.3.6": "packages/editors/android-studio/package.json"
+      }
+    },
+    "android-platform-tools": {
+      "category": "dev",
+      "latest": "37.0.4",
+      "versions": {
+        "37.0.4": "packages/dev/android-platform-tools/package.json"
+      }
+    },
+    "android-cli": {
+      "category": "dev",
+      "latest": "17093898",
+      "versions": {
+        "17093898": "packages/dev/android-cli/package.json"
+      }
     }
   }
 }

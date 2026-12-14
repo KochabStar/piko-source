@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "name": "bundletool",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "google/bundletool",
+    "versionRegex": "^(?<version>[0-9]+(?:\\.[0-9]+)+)$",
+    "assetRegex": "^bundletool-all-[0-9]+(?:\\.[0-9]+)+\\.jar$",
+    "trust": "https"
+  },
+  "recipes": {
+    "r0dea6447e6c41189": {
+      "schemaVersion": 1,
+      "name": "bundletool",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/google/bundletool/releases/download/{version}/bundletool-all-{version}.jar",
+          "sha256": "{sha256}",
+          "format": "file",
+          "file": "bundletool.jar",
+          "bin": {
+            "bundletool": {
+              "kind": "powershell",
+              "path": "bundletool.ps1"
+            }
+          },
+          "configFiles": {
+            "bundletool.ps1": "$ErrorActionPreference = 'Stop'\n$java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\\java.exe' } else { 'java' }\n& $java -jar (Join-Path $PSScriptRoot 'bundletool.jar') @args\nexit $LASTEXITCODE\n"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "1.18.3": {
+      "recipe": "r0dea6447e6c41189",
+      "maxBytes": 2147483648,
+      "sha256": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
+    }
+  }
+}

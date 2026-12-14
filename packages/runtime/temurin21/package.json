@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "name": "temurin21",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "adoptium/temurin21-binaries",
+    "versionRegex": "^jdk-(?<version>[0-9]+(?:\\.[0-9]+)+\\+[0-9]+)$",
+    "assetRegex": "^OpenJDK21U-jdk_x64_windows_hotspot_[0-9]+(?:\\.[0-9]+)+_[0-9]+\\.zip$",
+    "trust": "https"
+  },
+  "recipes": {
+    "r276e213139a3e399": {
+      "schemaVersion": 1,
+      "name": "temurin21",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "jdk-{version}",
+          "bin": {
+            "java": "bin/java.exe",
+            "javac": "bin/javac.exe",
+            "jar": "bin/jar.exe",
+            "jarsigner": "bin/jarsigner.exe",
+            "javadoc": "bin/javadoc.exe",
+            "javap": "bin/javap.exe",
+            "jlink": "bin/jlink.exe",
+            "jmod": "bin/jmod.exe",
+            "jshell": "bin/jshell.exe",
+            "jdeps": "bin/jdeps.exe",
+            "jcmd": "bin/jcmd.exe",
+            "keytool": "bin/keytool.exe",
+            "jpackage": "bin/jpackage.exe",
+            "jstack": "bin/jstack.exe",
+            "jmap": "bin/jmap.exe"
+          },
+          "env": {
+            "JAVA_HOME": "{root}"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "21.0.13.1+2": {
+      "recipe": "r276e213139a3e399",
+      "maxBytes": 2147483648,
+      "sha256": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2"
+    }
+  }
+}

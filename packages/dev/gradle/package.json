@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "name": "gradle",
+  "upstream": {
+    "provider": "json",
+    "url": "https://services.gradle.org/versions/current",
+    "versionPath": "version",
+    "sha256Path": "checksum",
+    "urlTemplate": "https://services.gradle.org/distributions/gradle-{version}-bin.zip",
+    "trust": "publisher"
+  },
+  "recipes": {
+    "rd8f402a9dc8943dd": {
+      "schemaVersion": 1,
+      "name": "gradle",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://services.gradle.org/distributions/gradle-{version}-bin.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "gradle-{version}",
+          "bin": {
+            "gradle": {
+              "path": "piko-gradle.ps1",
+              "kind": "powershell"
+            }
+          },
+          "configFiles": {
+            "piko-gradle.ps1": "& (Join-Path $PSScriptRoot 'bin\\gradle.bat') @args\nexit $LASTEXITCODE\n"
+          },
+          "env": {
+            "GRADLE_HOME": "{root}"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "9.9.4": {
+      "recipe": "rd8f402a9dc8943dd",
+      "maxBytes": 2147483648,
+      "sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+    }
+  }
+}

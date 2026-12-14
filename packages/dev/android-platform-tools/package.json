@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "name": "android-platform-tools",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://dl.google.com/android/repository/repository2-3.xml",
+    "versionRegex": "<url>platform-tools_r(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-win\\.zip</url>",
+    "urlTemplate": "https://dl.google.com/android/repository/platform-tools_r{version}-win.zip",
+    "trust": "https"
+  },
+  "recipes": {
+    "r3c67184546fb27ab": {
+      "schemaVersion": 1,
+      "name": "android-platform-tools",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://dl.google.com/android/repository/platform-tools_r{version}-win.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "platform-tools",
+          "bin": {
+            "adb": "adb.exe",
+            "fastboot": "fastboot.exe"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "37.0.4": {
+      "recipe": "r3c67184546fb27ab",
+      "maxBytes": 2147483648,
+      "sha256": "03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a"
+    }
+  }
+}

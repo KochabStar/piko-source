@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "name": "android-cli",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://dl.google.com/android/repository/repository2-3.xml",
+    "versionRegex": "<display-name>Android SDK Command-line Tools \\(latest\\)</display-name>[^]{0,3000}?<url>commandlinetools-win-(?<version>[0-9]+)_latest\\.zip",
+    "urlTemplate": "https://dl.google.com/android/repository/commandlinetools-win-{version}_latest.zip",
+    "trust": "https"
+  },
+  "recipes": {
+    "r4a337d6dd9a8e352": {
+      "schemaVersion": 1,
+      "name": "android-cli",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://dl.google.com/android/repository/commandlinetools-win-{version}_latest.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "cmdline-tools",
+          "bin": {
+            "sdkmanager": {
+              "path": "piko-sdkmanager.ps1",
+              "kind": "powershell"
+            },
+            "avdmanager": {
+              "path": "piko-avdmanager.ps1",
+              "kind": "powershell"
+            },
+            "apkanalyzer": {
+              "path": "piko-apkanalyzer.ps1",
+              "kind": "powershell"
+            },
+            "lint": {
+              "path": "piko-lint.ps1",
+              "kind": "powershell"
+            },
+            "d8": {
+              "path": "piko-d8.ps1",
+              "kind": "powershell"
+            },
+            "r8": {
+              "path": "piko-r8.ps1",
+              "kind": "powershell"
+            },
+            "retrace": {
+              "path": "piko-retrace.ps1",
+              "kind": "powershell"
+            }
+          },
+          "configFiles": {
+            "piko-sdkmanager.ps1": "$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\\Sdk' }\nif (-not ($args -match '^--sdk_root(=|$)')) { $args = @(\"--sdk_root=$sdk\") + $args }\n& (Join-Path $PSScriptRoot 'bin\\sdkmanager.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-avdmanager.ps1": "& (Join-Path $PSScriptRoot 'bin\\avdmanager.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-apkanalyzer.ps1": "& (Join-Path $PSScriptRoot 'bin\\apkanalyzer.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-lint.ps1": "& (Join-Path $PSScriptRoot 'bin\\lint.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-d8.ps1": "& (Join-Path $PSScriptRoot 'bin\\d8.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-r8.ps1": "& (Join-Path $PSScriptRoot 'bin\\r8.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-retrace.ps1": "& (Join-Path $PSScriptRoot 'bin\\retrace.bat') @args\nexit $LASTEXITCODE\n"
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "17093898": {
+      "recipe": "r4a337d6dd9a8e352",
+      "maxBytes": 2147483648,
+      "sha256": "38b020bc7228564ced7ca5657410569f2528e1a64d4987d9a3eb5ca19c2fdf4a"
+    }
+  }
+}

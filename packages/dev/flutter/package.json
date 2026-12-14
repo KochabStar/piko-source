@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "name": "flutter",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json",
+    "versionRegex": "stable/windows/flutter_windows_(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-stable\\.zip",
+    "urlTemplate": "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_{version}-stable.zip",
+    "trust": "https"
+  },
+  "recipes": {
+    "r1c59eee5977a6bf5": {
+      "schemaVersion": 1,
+      "name": "flutter",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_{version}-stable.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "stripPrefix": "flutter",
+          "bin": {
+            "flutter": {
+              "path": "piko-flutter.ps1",
+              "kind": "powershell"
+            },
+            "dart": {
+              "path": "piko-dart.ps1",
+              "kind": "powershell"
+            }
+          },
+          "configFiles": {
+            "piko-flutter.ps1": "& (Join-Path $PSScriptRoot 'bin\\flutter.bat') @args\nexit $LASTEXITCODE\n",
+            "piko-dart.ps1": "& (Join-Path $PSScriptRoot 'bin\\dart.bat') @args\nexit $LASTEXITCODE\n"
+          },
+          "env": {
+            "FLUTTER_ROOT": "{root}"
+          },
+          "maxExpandedBytes": 8589934592,
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "3.50.3": {
+      "recipe": "r1c59eee5977a6bf5",
+      "maxBytes": 2147483648,
+      "sha256": "83e0f5179acbef95a2f01db609753820296834fb7b4e15907a425726fb9963b3"
+    }
+  }
+}
