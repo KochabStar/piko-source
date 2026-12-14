@@ -794,6 +794,13 @@
       "versions": {
         "17093898": "packages/dev/android-cli/package.json"
       }
+    },
+    "android-ndk": {
+      "category": "dev",
+      "latest": "28.2.13676358",
+      "versions": {
+        "28.2.13676358": "packages/dev/android-ndk/package.json"
+      }
     }
   }
 }

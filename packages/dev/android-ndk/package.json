@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "name": "android-ndk",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://dl.google.com/android/repository/repository2-3.xml",
+    "versionRegex": "<remotePackage path=\"ndk;(?<version>28\\.[0-9]+\\.[0-9]+)\">[^]{0,4000}?<url>(?<asset>android-ndk-r[0-9a-z]+-windows\\.zip)</url>",
+    "urlTemplate": "https://dl.google.com/android/repository/{asset}",
+    "trust": "https"
+  },
+  "recipes": {
+    "r242b991b839cb50c": {
+      "schemaVersion": 1,
+      "name": "android-ndk",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://dl.google.com/android/repository/android-ndk-r28c-windows.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "maxBytes": "{maxBytes}",
+          "stripPrefix": "android-ndk-r28c",
+          "bin": {
+            "ndk-build": {
+              "path": "piko-ndk-build.ps1",
+              "kind": "powershell"
+            }
+          },
+          "configFiles": {
+            "piko-ndk-build.ps1": "& (Join-Path $PSScriptRoot 'ndk-build.cmd') @args\nexit $LASTEXITCODE\n"
+          },
+          "maxExpandedBytes": 6442450944
+        }
+      }
+    }
+  },
+  "versions": {
+    "28.2.13676358": {
+      "recipe": "r242b991b839cb50c",
+      "maxBytes": 2147483648,
+      "sha256": "6bec98ac2354d8a919760889a1a41d020132e5e8cfa1b1fe51610a72c36a466b"
+    }
+  }
+}
