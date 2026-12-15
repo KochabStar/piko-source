@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "name": "dsh-desktop",
+  "upstream": {
+    "provider": "regex",
+    "url": "https://download.deepseek.com/dsh-desk/feeds/win-x64/stable.yml",
+    "versionRegex": "^version:[ \\t]+(?<version>[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?)[ \\t]*\\r?\\n",
+    "urlTemplate": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-{version}-win-x64.exe",
+    "signature": true,
+    "required": [
+      "DeepSeek Harness.exe",
+      "resources/app.asar",
+      "resources/app-update.yml"
+    ],
+    "trust": "publisher"
+  },
+  "recipes": {
+    "r16bfbc7c9211ff20": {
+      "schemaVersion": 1,
+      "name": "dsh-desktop",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-{version}-win-x64.exe",
+          "sha256": "{sha256}",
+          "format": "nsis",
+          "bin": {
+            "dsh-desktop": "DeepSeek Harness.exe"
+          },
+          "nested": [
+            {
+              "path": "$PLUGINSDIR/app-64.7z",
+              "format": "7z"
+            }
+          ],
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "DeepSeek Harness",
+                "path": "DeepSeek Harness.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "0.3.0-rc.2": {
+      "recipe": "r16bfbc7c9211ff20",
+      "maxBytes": 536870912,
+      "sha256": "4fe6938d392f2620ef1b80542ddbff8ad6a23893356a255e5ef1e495cb7b2dd9"
+    }
+  }
+}

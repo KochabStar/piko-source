@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "name": "dsh",
+  "upstream": {
+    "provider": "json",
+    "url": "https://registry.npmjs.org/@deepseek-ai%2fdsh/latest",
+    "versionPath": "version",
+    "urlTemplate": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-{version}.tgz",
+    "trust": "https"
+  },
+  "recipes": {
+    "r04aa8003d1fb74a6": {
+      "schemaVersion": 1,
+      "name": "dsh",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-{version}.tgz",
+          "sha256": "{sha256}",
+          "format": "file",
+          "file": "dsh-{version}.tgz",
+          "bin": {
+            "dsh": {
+              "kind": "node",
+              "path": "dsh.cjs"
+            }
+          },
+          "depends": [
+            {
+              "package": "node",
+              "commands": [
+                "node",
+                "npm"
+              ]
+            }
+          ],
+          "persist": [
+            "runtime"
+          ],
+          "configFiles": {
+            "install.ps1": "param([string]$Version)\n$ErrorActionPreference = 'Stop'\n$archive = Join-Path $PSScriptRoot \"dsh-$Version.tgz\"\n$runtime = Join-Path $PSScriptRoot 'runtime'\n$target = Join-Path $runtime $Version\nNew-Item -ItemType Directory -Force -Path $target | Out-Null\n& npm.cmd install --prefix $target --engine-strict --ignore-scripts --no-audit --no-fund --no-save --registry=https://registry.npmjs.org/ $archive\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\nif (!(Test-Path -LiteralPath (Join-Path $target 'node_modules/@deepseek-ai/dsh/lib/bin.js') -PathType Leaf)) { throw 'Missing DSH entry point' }\nSet-Content -LiteralPath (Join-Path $runtime 'last-bootstrap.txt') -Value $Version -Encoding ASCII\n",
+            "dsh.cjs": "const fs = require('node:fs');\nconst path = require('node:path');\nconst archive = fs.readdirSync(__dirname).find(name => /^dsh-[\\w.-]+\\.tgz$/.test(name));\nconst entry = path.join(__dirname, 'runtime', archive.slice(4, -4), 'node_modules/@deepseek-ai/dsh/lib/bin.js');\nif (!fs.existsSync(entry)) throw new Error('Run piko bootstrap dsh for this version first');\nprocess.argv[1] = entry;\nrequire('node:module').runMain(entry);\n"
+          },
+          "bootstrap": {
+            "path": "install.ps1",
+            "kind": "powershell",
+            "args": [
+              "{version}"
+            ],
+            "outputs": [
+              "runtime/last-bootstrap.txt"
+            ],
+            "timeoutMinutes": 30
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "0.3.0-rc.2": {
+      "recipe": "r04aa8003d1fb74a6",
+      "maxBytes": 33554432,
+      "sha256": "ea7632ce50de572d55abd24ca347287a04d11c8b3025140a3e65281ed2bcf439"
+    }
+  }
+}

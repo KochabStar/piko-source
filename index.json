@@ -621,6 +621,20 @@
       },
       "category": "desktop"
     },
+    "dsh": {
+      "category": "ai",
+      "latest": "0.3.0-rc.2",
+      "versions": {
+        "0.3.0-rc.2": "packages/ai/dsh/package.json"
+      }
+    },
+    "dsh-desktop": {
+      "category": "ai",
+      "latest": "0.3.0-rc.2",
+      "versions": {
+        "0.3.0-rc.2": "packages/ai/dsh-desktop/package.json"
+      }
+    },
     "hermes": {
       "latest": "0.2026.11.14-232e27fe",
       "versions": {
