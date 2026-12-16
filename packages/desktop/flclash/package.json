@@ -158,6 +158,56 @@
           "maxBytes": "{maxBytes}"
         }
       }
+    },
+    "rf21243ceef42531b": {
+      "schemaVersion": 1,
+      "name": "flclash",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/concord-net/FlClash/releases/download/v{version}/FlClash-{version}-windows-amd64-setup.exe",
+          "sha256": "{sha256}",
+          "format": "inno",
+          "bin": {
+            "flclash": "FlClash.exe"
+          },
+          "admin": {
+            "install": {
+              "kind": "powershell",
+              "path": "piko-flclash-helper.ps1",
+              "args": [
+                "install",
+                "{root}",
+                "{persist}/.piko-system"
+              ]
+            },
+            "remove": {
+              "kind": "powershell",
+              "path": "piko-flclash-helper.ps1",
+              "args": [
+                "remove",
+                "{root}",
+                "{persist}/.piko-system"
+              ]
+            }
+          },
+          "configFiles": {
+            "piko-flclash-helper.ps1": "param([Parameter(Mandatory=$true)][ValidateSet('install','remove')][string]$Action,[Parameter(Mandatory=$true)][string]$Root,[Parameter(Mandatory=$true)][string]$Data)\n$ErrorActionPreference='Stop'\n$name='FlClashHelperService'\n$helper=Join-Path $Root \"$name.exe\"\n$target=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) \"$name\\$name.exe\"\n$marker=Join-Path $Data 'piko-flclash-service.json'\n$owner=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value\n$parent=Split-Path -Parent $Root\nfunction Read-HelperPath {\n    $image=[Microsoft.Win32.Registry]::GetValue(\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\$name\",'ImagePath',$null)\n    if (!$image) {\n        if (Get-Service -Name $name -ErrorAction SilentlyContinue) { throw 'Missing FlClash service image path' }\n        return\n    }\n    if ($image -notmatch '^\"?([^\"\\r\\n]+\\.exe)\"?\\s+--owner-sid\\s+\"?(S-1-[0-9-]+)\"?$' -or $Matches[2] -ne $owner) {\n        throw 'Unexpected FlClash service command or owner. Refusing to change the service.'\n    }\n    return $Matches[1]\n}\nfunction Read-Digest([string]$Path) {\n    $stream=[IO.File]::OpenRead($Path)\n    $sha=[Security.Cryptography.SHA256]::Create()\n    try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }\n    finally { $sha.Dispose(); $stream.Dispose() }\n}\n$path=Read-HelperPath\n$record=$null\nif (Test-Path -LiteralPath $marker) {\n    $record=[IO.File]::ReadAllText($marker) | ConvertFrom-Json\n    if ($record.executable -ne $target -or $record.owner -ne $owner) { throw 'FlClash service ownership record mismatch' }\n}\nif ($path -eq $target) {\n    $digest=Read-Digest $target\n    if ($record) {\n        if ($record.digest -ne $digest) { throw 'Registered helper changed outside Piko' }\n    } elseif ($Action -ne 'install' -or (Read-Digest (Join-Path $parent \"current\\$name.exe\")) -ne $digest) {\n        throw 'External FlClash installation. Refusing to replace it.'\n    }\n} elseif ($path) {\n    # Only the original user's legacy, versioned Piko service may migrate.\n    $legacy='^'+[regex]::Escape($parent)+'\\\\\\d+(?:\\.\\d+)+\\\\FlClashHelperService\\.exe$'\n    if ($record -or $Action -ne 'install' -or $path -notmatch $legacy) { throw 'External FlClash service path' }\n}\nif ($Action -eq 'remove') {\n    if (!$record) { throw 'Missing FlClash service ownership record' }\n    if ($path) {\n        & $helper uninstall\n        if ($LASTEXITCODE -ne 0 -or (Read-HelperPath)) { throw 'Helper service removal failed' }\n    }\n    Remove-Item -LiteralPath $marker\n    return\n}\n$manifest=[IO.File]::ReadAllText((Join-Path $Root 'manifest.json')) | ConvertFrom-Json\nif ((Read-Digest (Join-Path $Root 'FlClashCore.exe')) -ne $manifest.coreSha256) { throw 'Invalid bundled FlClash core' }\n# The official installer deploys the helper and its matching Core to Program Files.\n& $helper install --owner-pid $PID\nif ($LASTEXITCODE -ne 0) { throw \"Helper service install failed: $LASTEXITCODE\" }\nif ((Read-HelperPath) -ne $target -or (Get-Service -Name $name).Status -ne 'Running' -or (Read-Digest $target) -ne (Read-Digest $helper) -or (Read-Digest (Join-Path (Split-Path -Parent $target) 'FlClashCore.exe')) -ne $manifest.coreSha256) {\n    throw 'FlClash helper verification failed'\n}\n@{executable=$target;owner=$owner;digest=(Read-Digest $target)} | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8\n"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "FlClash",
+                "path": "FlClash.exe"
+              }
+            ]
+          },
+          "persist": [
+            ".piko-system"
+          ],
+          "maxBytes": "{maxBytes}"
+        }
+      }
     }
   },
   "versions": {
@@ -179,6 +229,11 @@
       "recipe": "r4cfcc904d6b1b9d3",
       "maxBytes": 52428800,
       "sha256": "ca4b2f19edba609bf961d01db17661eae710ff5ffec4beaa8dc5e685a9622a63"
+    },
+    "0.9.6": {
+      "recipe": "rf21243ceef42531b",
+      "maxBytes": 52428800,
+      "sha256": "06ed797ed4bfc830d8f9950813cdaeb57287fefcd3980fa9573f38fa4cb3c284"
     }
   }
 }
