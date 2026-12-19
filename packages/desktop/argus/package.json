@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "name": "argus",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "Ray-lea/Argus",
+    "versionRegex": "^v(?<version>[0-9]+(?:\\.[0-9]+)+)$",
+    "assetRegex": "^Argus_[0-9]+(?:\\.[0-9]+)+_x64\\.exe$",
+    "verifyPEVersion": true,
+    "trust": "https"
+  },
+  "recipes": {
+    "rf561e1f5ec94ffac": {
+      "schemaVersion": 1,
+      "name": "argus",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/Ray-lea/Argus/releases/download/v{version}/Argus_{version}_x64.exe",
+          "sha256": "{sha256}",
+          "format": "file",
+          "file": "Argus.exe",
+          "bin": {
+            "argus": "Argus.exe"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Argus",
+                "path": "Argus.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "0.9.1": {
+      "recipe": "rf561e1f5ec94ffac",
+      "maxBytes": 69206016,
+      "sha256": "5a31d747612d70aaa94b4ea3822defb1ca948f0c1aa236446dc56589cd53d541"
+    }
+  }
+}

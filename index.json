@@ -816,6 +816,20 @@
       "versions": {
         "28.2.13676358": "packages/dev/android-ndk/package.json"
       }
+    },
+    "argus": {
+      "latest": "0.9.1",
+      "versions": {
+        "0.9.1": "packages/desktop/argus/package.json"
+      },
+      "category": "desktop"
+    },
+    "arke": {
+      "latest": "0.14.0",
+      "versions": {
+        "0.14.0": "packages/desktop/arke/package.json"
+      },
+      "category": "desktop"
     }
   }
 }

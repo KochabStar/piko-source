@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-19T10:05:00.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "argus",
+      "version": "0.9.1",
+      "source": "https://github.com/Ray-lea/Argus/releases/download/v0.9.1/Argus_0.9.1_x64.exe",
+      "discovery": "github-release on Ray-lea/Argus: tag ^v(?<version>[0-9]+(?:\\.[0-9]+)+)$, asset ^Argus_[0-9]+(?:\\.[0-9]+)+_x64\\.exe$. Release v0.9.1 also carries Argus_0.9.1_x64-setup.exe, Argus_0.9.1_arm64.exe, Argus_0.9.1_arm64-setup.exe, SHA256SUMS.txt, latest.json, beta-v2.json and release-notes.<locale>.json; none matches the versioned x64 portable EXE regex.",
+      "sha256": "5a31d747612d70aaa94b4ea3822defb1ca948f0c1aa236446dc56589cd53d541",
+      "publisherCheck": "The GitHub asset digest, upstream SHA256SUMS.txt and the re-hashed local download all agree on 5a31d747…53d541. The portable EXE carries PE FileVersion/ProductVersion 0.9.1 and Company 'Argus contributors', but no Authenticode signature, so the rule uses trust https and verifyPEVersion.",
+      "archiveBytes": 60072448,
+      "maxBytes": 69206016,
+      "authenticode": "Not signed (unsigned official release, documented in upstream README)",
+      "format": "file",
+      "entry": "Argus.exe",
+      "shortcut": "Argus"
+    },
+    {
+      "name": "arke",
+      "version": "0.14.0",
+      "source": "https://github.com/Koimsurai/Arke/releases/download/v0.14.0/arke-0.14.0.exe",
+      "discovery": "github-release on Koimsurai/Arke: tag ^v(?<version>[0-9]+(?:\\.[0-9]+)+)$, asset ^arke-[0-9]+(?:\\.[0-9]+)+\\.exe$. Pre-release tags such as v0.8.1-rc.1 and v0.9.0-rc.1 are excluded by the versionRegex and stable channel. Release v0.14.0 also carries arke-0.14.0-setup.exe, arm64 variants, .minisig/.sha256 sidecars, .pdb, changelogs and unversioned aliases arke.exe/arke-setup.exe; none matches the versioned x64 portable EXE regex.",
+      "sha256": "e6e59683c9317b58821ac49db95beecd17528d2f611eec4ef2f40e6fca0b92c7",
+      "publisherCheck": "The GitHub asset digest, upstream .sha256 sidecar and the re-hashed local download all agree on e6e59683…ca0b92c7. The portable EXE carries PE FileVersion/ProductVersion 0.14.0 and Company 'Arke contributors', but no Authenticode signature, so the rule uses trust https and verifyPEVersion.",
+      "archiveBytes": 59463680,
+      "maxBytes": 68157440,
+      "authenticode": "Not signed (unsigned official release)",
+      "format": "file",
+      "entry": "arke.exe",
+      "shortcut": "Arke"
+    }
+  ],
+  "rejectedAlternatives": [
+    "Argus NSIS setup EXE (Argus_0.9.1_x64-setup.exe): installer wrapper, not the portable single-file EXE preferred by the catalog",
+    "Argus ARM64 portable and setup EXEs: wrong architecture",
+    "Arke NSIS setup EXE (arke-0.14.0-setup.exe): installer wrapper, not the portable single-file EXE",
+    "Arke ARM64 portable and setup EXEs: wrong architecture",
+    "Arke unversioned aliases (arke.exe, arke-setup.exe) and sidecars/.pdb: not versioned release assets"
+  ],
+  "checks": {
+    "addApplyDryRun": "argus and arke layouts verified, PE versions 0.9.1 and 0.14.0 read from the binaries",
+    "check": "node scripts/check.mjs: 102 packages, 198 version anchors",
+    "tests": "node --test tests/*.test.mjs: all pass including tests/argus-arke.test.mjs",
+    "update": "node scripts/update.mjs --check --packages argus|arke: current"
+  },
+  "notVerified": [
+    "Launching the GUI after installation (no interactive desktop session in the verification environment)",
+    "Upstream notarization or code signing (both projects ship unsigned Windows builds)"
+  ]
+}
