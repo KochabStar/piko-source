@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-26T06:11:48.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "alma",
+      "version": "0.4.3084",
+      "source": "https://github.com/yetone/alma-releases/releases/download/v0.4.3084/alma-0.4.3084-win-x64.zip",
+      "discovery": "github-release on yetone/alma-releases: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^alma-[0-9]+(?:\\.[0-9]+)+-win-x64\\.zip$. Release v0.4.3084 (published 2026-12-26T05:16:57Z, 34 assets, not a pre-release) also carries alma-0.4.3084-win-x64.exe, .blockmap files, macOS/Linux builds, alma-server-*-linux-*.tar.gz and latest*.yml; only alma-0.4.3084-win-x64.zip matches. Android tags (android-v10.52, android-v10.53) on the same repository are excluded by versionRegex.",
+      "sha256": "0db40cd5aa7023c5de9a54e291c8af8b1b1ddb0542ca72605f40b8cf81e54013",
+      "publisherCheck": "Three independent checks agree on the archive: the GitHub asset digest (sha256:0db40cd5…e54013), local re-hash across curl download, add.mjs apply --dry-run and --yes, and SHA-512 f6l9kATDlzE1ZeKTczw5dQo6DVhgIOA2HtghLTkCAmhpEcCYK8e84rCgyOiAPh8wJjWSzifZgywqOdL6UiAWEQ== matching latest.yml. Because all Windows executables and the NSIS installer are Authenticode NotSigned, the rule uses trust https with verifyPEVersion and required layout entries.",
+      "archiveBytes": 330285826,
+      "maxBytes": 338690048,
+      "authenticode": {
+        "alma-0.4.3084-win-x64.exe": "NotSigned",
+        "Alma.exe": "NotSigned",
+        "alma-screen.exe": "NotSigned",
+        "alma-server/go/alma-server.exe": "NotSigned"
+      },
+      "peVersion": {
+        "Alma.exe": "FileVersion 0.4.3084, ProductVersion 0.4.3084, ProductName Alma, FileDescription Alma"
+      },
+      "format": "zip",
+      "stripPrefix": "Alma",
+      "layout": {
+        "entries": 6707,
+        "files": 5937,
+        "directories": 770,
+        "knownExpandedBytes": 738044975,
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "compressionMethods": ["Deflate", "Store"],
+        "largestFile": "alma-server/resources/bun/bun.exe (97757272 bytes)",
+        "parityWithNsis": "5937/5937 exact path+size parity between ZIP under Alma/ and flat NSIS app tree (excluding $PLUGINSDIR/* and Uninstall.exe); Alma.exe SHA-256 identical (bb6cc9bf6e31ad2e14f5c46f9a22415e45d3bdd310a3b78f429964814fa1cb29)",
+        "required": [
+          "Alma.exe",
+          "alma-screen.exe",
+          "alma-server/VERSION",
+          "alma-server/go/alma-server.exe",
+          "alma-server/runtime/alma-server.exe",
+          "alma-server/lib/server.mjs",
+          "app-update.yml"
+        ]
+      },
+      "bin": {
+        "alma": "Alma.exe"
+      },
+      "shortcut": "Alma",
+      "isolatedInstall": {
+        "client": "piko 0.4.43",
+        "pikoHome": ".tmp/alma-iso with loopback HTTP source serving index.json and packages/** on 127.0.0.1:64169",
+        "installed": "iso/alma@0.4.3084",
+        "whichAfterUse": "apps\\alma\\0.4.3084\\Alma.exe",
+        "listVerified": "yes (iso/alma 0.4.3084 * yes)",
+        "fileCount": 5938,
+        "installedMainExeSha256": "bb6cc9bf6e31ad2e14f5c46f9a22415e45d3bdd310a3b78f429964814fa1cb29",
+        "receipt": {
+          "layout": "named-v1",
+          "kind": "portable",
+          "verified": true,
+          "checksum": "0db40cd5aa7023c5de9a54e291c8af8b1b1ddb0542ca72605f40b8cf81e54013",
+          "bins": {
+            "alma": {
+              "path": "Alma.exe",
+              "kind": "native"
+            }
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Alma",
+                "path": "Alma.exe"
+              }
+            ]
+          },
+          "manifestHash": "3ee1419b70e3481dc04fe756e1350fabf4f648fa7c6c824f383d1501bfc578fe"
+        },
+        "startMenuCleanup": "Alma.lnk did not exist before test (false), was created during install/use (true), and was removed by piko unuse + piko uninstall before deleting .tmp/alma-iso (false)"
+      }
+    }
+  ],
+  "rejectedAlternatives": [
+    "alma-0.4.3084-win-x64.exe (223779540 bytes): flat NSIS installer (not electron-builder $PLUGINSDIR/app-64.7z) with 5937 loose files including alma-server/lib/node_modules/** and content-hashed alma-server/resources/web/alma.<hash>.wasm.gz, which would require an explicit 5937-entry files map that breaks on every release",
+    "macOS, Linux, alma-server Linux tarballs, and android-v* APK releases: wrong platform",
+    "Exposing vendored helpers (alma-screen.exe, alma-server.exe, bun.exe, uv.exe, uvx.exe, rtk.exe, lark-cli.exe, OpenConsole.exe, winpty-agent.exe) or POSIX script alma-server/resources/cli/alma as commands"
+  ],
+  "checks": {
+    "addApplyDryRun": "version 0.4.3084, format zip, 5937 files, 738044975 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false",
+    "addApplyYes": "wrote packages/ai/alma/package.json and updated index.json",
+    "sourceCheck": "node scripts/check.mjs and --base HEAD: 103 packages, 199 versions, 103 automatic, 0 manual (no existing manifests altered)",
+    "almaTests": "node --test tests/alma.test.mjs: 4/4 pass",
+    "fullTests": "sandboxed node --test tests/*.test.mjs: 248 total, 212 pass, 36 fail (identical 36 pre-existing sandbox-restricted failures vs baseline 244 total / 208 pass / 36 fail)",
+    "updateCheck": "node scripts/update.mjs --check --packages alma exited 0 and validated newly published upstream release 0.4.3085 (status: validated); 0.4.3084 retained as the published version anchor",
+    "isolatedInstall": "piko 0.4.43 install/use/which/list/unuse/uninstall verified; 5938 files (5937 payload + receipt), Alma.exe SHA-256 verified, Start Menu shortcut reclaimed"
+  },
+  "notVerified": [
+    "GUI launch of Alma.exe (never executed)",
+    "herdr client connectivity, agent sessions, built-in browser, and server runtime behavior",
+    "In-app generic updater (app-update.yml points to https://updates.alma.now/)",
+    "Desktop shortcut integration via integrate --desktop preview/confirmation",
+    "Upgrade from 0.4.3084 to 0.4.3085 or future versions and retention-window pruning"
+  ]
+}
