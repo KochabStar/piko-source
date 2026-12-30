@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "name": "paseo",
+  "upstream": {
+    "provider": "github-release",
+    "repo": "getpaseo/paseo",
+    "versionRegex": "^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+    "assetRegex": "^Paseo-Setup-[0-9]+(?:\\.[0-9]+)+-x64\\.zip$",
+    "verifyPEVersion": true,
+    "required": [
+      "Paseo.exe",
+      "resources/app.asar",
+      "resources/app.asar.unpacked/dist/daemon/node-entrypoint-runner.js",
+      "resources/bin/paseo.cmd",
+      "resources/app-update.yml"
+    ],
+    "trust": "https"
+  },
+  "recipes": {
+    "refb30c154f020071": {
+      "schemaVersion": 1,
+      "name": "paseo",
+      "version": "{version}",
+      "platforms": {
+        "windows-x64": {
+          "url": "https://github.com/getpaseo/paseo/releases/download/v{version}/Paseo-Setup-{version}-x64.zip",
+          "sha256": "{sha256}",
+          "format": "zip",
+          "bin": {
+            "paseo": {
+              "path": "piko-paseo.ps1",
+              "kind": "powershell"
+            },
+            "paseo-gui": "Paseo.exe"
+          },
+          "configFiles": {
+            "piko-paseo.ps1": "& (Join-Path $PSScriptRoot 'resources\\bin\\paseo.cmd') @args\nexit $LASTEXITCODE\n"
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Paseo",
+                "path": "Paseo.exe"
+              }
+            ]
+          },
+          "maxBytes": "{maxBytes}"
+        }
+      }
+    }
+  },
+  "versions": {
+    "0.23.2": {
+      "recipe": "refb30c154f020071",
+      "maxBytes": 224395264,
+      "sha256": "0ebad951355ffeb196514650835bb324433d0403be72493d7939772281f18a35"
+    }
+  }
+}

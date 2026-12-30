@@ -837,6 +837,13 @@
         "0.4.3084": "packages/ai/alma/package.json"
       },
       "category": "ai"
+    },
+    "paseo": {
+      "latest": "0.23.2",
+      "versions": {
+        "0.23.2": "packages/ai/paseo/package.json"
+      },
+      "category": "ai"
     }
   }
 }

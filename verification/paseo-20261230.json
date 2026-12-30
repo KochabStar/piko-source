@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-30T09:17:15.000Z",
+  "platform": "windows-x64",
+  "packages": [
+    {
+      "name": "paseo",
+      "version": "0.23.2",
+      "source": "https://github.com/getpaseo/paseo/releases/download/v0.23.2/Paseo-Setup-0.23.2-x64.zip",
+      "discovery": "github-release on getpaseo/paseo: tag ^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$, asset ^Paseo-Setup-[0-9]+(?:\\.[0-9]+)+-x64\\.zip$. Release v0.23.2 (published 2026-12-30T05:11:18Z, not a pre-release) also carries Paseo-0.23.2-{x64,arm64}.zip, Paseo-Setup-0.23.2-arm64.zip, Paseo-Setup-0.23.2{-x64,-arm64,}.exe, .blockmap files, macOS/Linux/Android assets, latest*.yml and SHA256SUMS-*.txt; only Paseo-Setup-0.23.2-x64.zip matches. Nightly prerelease tags (v*-nightly.*) on the same repository are excluded by versionRegex and stable channel selection.",
+      "sha256": "0ebad951355ffeb196514650835bb324433d0403be72493d7939772281f18a35",
+      "publisherCheck": "Three independent checks agree on the archive: GitHub asset digest (sha256:0ebad951…f18a35), SHA256SUMS-desktop-windows.txt, and local re-hash after download. Because Paseo-Setup-0.23.2-x64.exe, Paseo.exe, and resources/elevate.exe are Authenticode NotSigned, the rule uses trust https with verifyPEVersion and required layout entries.",
+      "archiveBytes": 215606092,
+      "maxBytes": 224395264,
+      "authenticode": {
+        "Paseo-Setup-0.23.2-x64.exe": "NotSigned",
+        "Paseo.exe": "NotSigned",
+        "resources/elevate.exe": "NotSigned"
+      },
+      "peVersion": {
+        "Paseo.exe": "FileVersion 0.23.2, ProductVersion 0.23.2.0, ProductName Paseo, CompanyName Mohamed Boudra, FileDescription Paseo"
+      },
+      "format": "zip",
+      "layout": {
+        "entries": 559,
+        "files": 448,
+        "directories": 111,
+        "knownExpandedBytes": 602018940,
+        "unknownSizeFiles": 0,
+        "reviewSensitive": false,
+        "compressionMethods": ["Deflate", "Store"],
+        "largestFile": "Paseo.exe (247711232 bytes)",
+        "parityWithNsis": "448/448 exact path+size parity between ZIP and NSIS $PLUGINSDIR/app-64.7z (excluding resources/elevate.exe); Paseo.exe SHA-256 identical (b7ea27d92cab35df807858bb3e46fbac4ded5eec7257a389585ab57bd65aabe1)",
+        "required": [
+          "Paseo.exe",
+          "resources/app.asar",
+          "resources/app.asar.unpacked/dist/daemon/node-entrypoint-runner.js",
+          "resources/bin/paseo.cmd",
+          "resources/app-update.yml"
+        ]
+      },
+      "bin": {
+        "paseo": {
+          "path": "piko-paseo.ps1",
+          "kind": "powershell"
+        },
+        "paseo-gui": "Paseo.exe"
+      },
+      "configFiles": {
+        "piko-paseo.ps1": "& (Join-Path $PSScriptRoot 'resources\\bin\\paseo.cmd') @args\nexit $LASTEXITCODE\n"
+      },
+      "shortcut": "Paseo",
+      "isolatedInstall": {
+        "client": "piko 0.4.43",
+        "pikoHome": "isolated scratch directory outside piko-source (no ancestor package.json with type: module) with loopback HTTP source serving index.json and packages/** on 127.0.0.1:49544",
+        "installed": "iso/paseo@0.23.2",
+        "whichAfterUse": {
+          "paseo": "apps\\paseo\\0.23.2\\piko-paseo.ps1",
+          "paseo-gui": "apps\\paseo\\0.23.2\\Paseo.exe"
+        },
+        "listVerified": "yes (iso/paseo 0.23.2 * yes)",
+        "fileCount": 450,
+        "installedMainExeSha256": "b7ea27d92cab35df807858bb3e46fbac4ded5eec7257a389585ab57bd65aabe1",
+        "cliSmokeTest": {
+          "version": "piko.exe __shim paseo --version exited 0 with output 0.23.2",
+          "help": "piko.exe __shim paseo --help exited 0 with 71 lines of CLI usage output"
+        },
+        "receipt": {
+          "layout": "named-v1",
+          "kind": "portable",
+          "verified": true,
+          "checksum": "0ebad951355ffeb196514650835bb324433d0403be72493d7939772281f18a35",
+          "bins": {
+            "paseo": {
+              "path": "piko-paseo.ps1",
+              "kind": "powershell"
+            },
+            "paseo-gui": {
+              "path": "Paseo.exe",
+              "kind": "native"
+            }
+          },
+          "desktop": {
+            "shortcuts": [
+              {
+                "name": "Paseo",
+                "path": "Paseo.exe"
+              }
+            ]
+          },
+          "manifestHash": "28a6e0832c9b9edb01d5b1deec06d5a5ba861e9121db0be3fe009471036dbabd"
+        },
+        "startMenuCleanup": "Paseo.lnk did not exist before test (false), was created during install/use (true), and was removed by piko unuse + piko uninstall before deleting the isolated PIKO_HOME (false)"
+      }
+    }
+  ],
+  "rejectedAlternatives": [
+    "Paseo-Setup-0.23.2-x64.exe (170062609 bytes): electron-builder NSIS installer wrapping app-64.7z; ZIP has exact 448/448 file parity without requiring the 7-Zip helper on clients (only excludes resources/elevate.exe)",
+    "Paseo-Setup-0.23.2.exe (333829188 bytes): universal x64+arm64 NSIS installer",
+    "Paseo-0.23.2-x64.zip, ARM64, macOS, Linux, and Android assets: wrong platform or non-Windows distribution",
+    "Standalone npm package @getpaseo/cli: desktop bundle already ships @getpaseo/cli via resources/bin/paseo.cmd running under Paseo.exe ELECTRON_RUN_AS_NODE=1 without external Node",
+    "Exposing vendored helpers (esbuild.exe, OpenConsole.exe) as commands"
+  ],
+  "checks": {
+    "checkLayout": "version 0.23.2, 448 files, 602018940 knownExpandedBytes, 0 unknownSizeFiles, reviewSensitive false",
+    "sourceCheck": "node scripts/check.mjs and --base HEAD: 104 packages, 200 versions, 104 automatic, 0 manual (no existing manifests altered)",
+    "paseoTests": "node --test tests/paseo.test.mjs: 4/4 pass",
+    "fullTests": "node --test tests/*.test.mjs: 252/252 pass, 0 fail",
+    "updateCheck": "node scripts/update.mjs --check --packages paseo exited 0 with status current for 0.23.2",
+    "isolatedInstall": "piko 0.4.43 install/use/which/list/__shim paseo --version & --help/unuse/uninstall verified; 450 files (448 payload + piko-paseo.ps1 + receipt), Paseo.exe SHA-256 verified, Start Menu shortcut reclaimed"
+  },
+  "notVerified": [
+    "GUI launch of Paseo.exe (never executed)",
+    "Daemon startup, agent/worktree orchestration, MCP server, relay, and mobile device pairing",
+    "In-app electron-updater (app-update.yml points to GitHub getpaseo/paseo)",
+    "Desktop shortcut integration via integrate --desktop preview/confirmation",
+    "Installing PIKO_HOME inside a directory tree with an ancestor package.json containing \"type\": \"module\" (Node walks up from resources/app.asar.unpacked/dist/daemon/node-entrypoint-runner.js and misreads the CommonJS runner as ESM)",
+    "Upgrade to future releases and retention-window pruning"
+  ]
+}
